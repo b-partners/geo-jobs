@@ -1,7 +1,7 @@
 package app.bpartners.geojobs.service.threed;
 
 import static app.bpartners.geojobs.endpoint.rest.model.Feature.TypeEnum.FEATURE;
-import static app.bpartners.geojobs.endpoint.rest.model.MultiPolygon.TypeEnum.MULTIPOLYGON;
+import static app.bpartners.geojobs.endpoint.rest.model.MultiPolygon.TypeEnum.MULTI_POLYGON;
 import static app.bpartners.geojobs.endpoint.rest.model.Polygon.TypeEnum.POLYGON;
 import static app.bpartners.geojobs.endpoint.rest.model.RoofIntersectionGrade.GOOD;
 import static app.bpartners.geojobs.endpoint.rest.model.RoofIntersectionKind.RIDGE;
@@ -86,7 +86,7 @@ class ThreedApiClientTest {
     var otherRing = List.of(point(3.0, 48.0), point(3.1, 48.0), point(3.1, 48.1), point(3.0, 48.0));
     var multiPolygon =
         new MultiPolygon()
-            .type(MULTIPOLYGON)
+            .type(MULTI_POLYGON)
             .coordinates(List.of(List.of(ring), List.of(otherRing)));
 
     var actual =

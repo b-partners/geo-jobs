@@ -31,9 +31,20 @@ class CreateRoofIntersectionsValidatorTest {
         point(longitude, 48.0));
   }
 
-  private static CreateRoofIntersections zone(Object geometry) {
-    return new CreateRoofIntersections()
-        .feature(new Feature().type(FEATURE).geometry(new FeatureGeometry(geometry)));
+  private static CreateRoofIntersections zone(FeatureGeometry geometry) {
+    return new CreateRoofIntersections().feature(new Feature().type(FEATURE).geometry(geometry));
+  }
+
+  private static CreateRoofIntersections zone(Polygon polygon) {
+    return zone(new FeatureGeometry(polygon));
+  }
+
+  private static CreateRoofIntersections zone(MultiPolygon multiPolygon) {
+    return zone(new FeatureGeometry(multiPolygon));
+  }
+
+  private static CreateRoofIntersections zone(Point point) {
+    return zone(new FeatureGeometry(point));
   }
 
   @Test
