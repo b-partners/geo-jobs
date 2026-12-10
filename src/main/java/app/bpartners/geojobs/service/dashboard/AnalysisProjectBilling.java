@@ -4,9 +4,9 @@ import app.bpartners.geojobs.model.exception.DashboardUnavailableException;
 import app.bpartners.geojobs.model.exception.PaymentRequiredException;
 import app.bpartners.geojobs.repository.CommunityAuthorizationRepository;
 import app.bpartners.geojobs.repository.model.community.CommunityAuthorization;
-import java.util.function.Consumer;
-import lombok.RequiredArgsConstructor;
+import java.util.function.BiConsumer;
 import lombok.extern.slf4j.Slf4j;
+import org.springframework.beans.factory.annotation.Qualifier;
 import org.springframework.http.HttpStatus;
 import org.springframework.stereotype.Component;
 import org.springframework.web.client.HttpClientErrorException;
@@ -14,27 +14,56 @@ import org.springframework.web.client.RestClientException;
 
 @Slf4j
 @Component
-@RequiredArgsConstructor
 public class AnalysisProjectBilling {
-  private final AnalysisProjectApi analysisProjectApi;
+  private final AnalysisProjectApi dashboardApi;
+  private final AnalysisProjectApi analysisApi;
   private final CommunityAuthorizationRepository communityAuthorizationRepository;
 
+  public AnalysisProjectBilling(
+      @Qualifier("dashboardAnalysisProjectApi") AnalysisProjectApi dashboardApi,
+      @Qualifier("analysisServiceProjectApi") AnalysisProjectApi analysisApi,
+      CommunityAuthorizationRepository communityAuthorizationRepository) {
+    this.dashboardApi = dashboardApi;
+    this.analysisApi = analysisApi;
+    this.communityAuthorizationRepository = communityAuthorizationRepository;
+  }
+
   public static boolean isBilled(CommunityAuthorization community) {
-    return community.getDashboardApiKey() != null && !community.getDashboardApiKey().isBlank();
+    var apiKey = apiKeyOf(community);
+    return apiKey != null && !apiKey.isBlank();
+  }
+
+  private static String apiKeyOf(CommunityAuthorization community) {
+    return switch (community.getQuotaProvider()) {
+      case DASHBOARD -> community.getDashboardApiKey();
+      case ANALYSIS -> community.getAnalysisApiKey();
+    };
+  }
+
+  private AnalysisProjectApi apiOf(CommunityAuthorization community) {
+    return switch (community.getQuotaProvider()) {
+      case DASHBOARD -> dashboardApi;
+      case ANALYSIS -> analysisApi;
+    };
   }
 
   public boolean register(
-      CommunityAuthorization community, String subject, Consumer<String> registration) {
+      CommunityAuthorization community,
+      String subject,
+      BiConsumer<AnalysisProjectApi, String> registration) {
     if (!isBilled(community)) {
       return false;
     }
     try {
-      registration.accept(community.getDashboardApiKey());
+      registration.accept(apiOf(community), apiKeyOf(community));
     } catch (HttpClientErrorException e) {
       if (!HttpStatus.PAYMENT_REQUIRED.equals(e.getStatusCode())) {
         throw e;
       }
-      log.error("{} delivered but not billed, insufficient credits on dashboard", subject);
+      log.error(
+          "{} delivered but not billed, insufficient credits on {}",
+          subject,
+          community.getQuotaProvider());
       return false;
     } catch (RestClientException e) {
       throw new DashboardUnavailableException(e);
@@ -57,7 +86,8 @@ public class AnalysisProjectBilling {
       return;
     }
     if (project.creditsSufficient() == null) {
-      log.warn("Dashboard gave no credit balance for the project of {}", subject);
+      log.warn(
+          "{} gave no credit balance for the project of {}", community.getQuotaProvider(), subject);
       return;
     }
     if (!project.creditsSufficient()) {
@@ -73,7 +103,7 @@ public class AnalysisProjectBilling {
   private app.bpartners.geojobs.service.dashboard.component.AnalysisProject retrieveProject(
       CommunityAuthorization community, String projectKey, String subject) {
     try {
-      return analysisProjectApi.get(community.getDashboardApiKey(), projectKey);
+      return apiOf(community).get(apiKeyOf(community), projectKey);
     } catch (RuntimeException e) {
       log.warn("Unable to check credits before {}", subject, e);
       return null;
