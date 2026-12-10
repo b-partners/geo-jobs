@@ -66,4 +66,34 @@ class CreateApiKeyValidatorTest {
             + " mandatory. ",
         actualException.getMessage());
   }
+
+  private CreateApiKey valid() {
+    return new CreateApiKey()
+        .consumerName("dummyConsumerName")
+        .consumerEmail("dummyConsumerEmail")
+        .consumerType(INSURANCE)
+        .detectableObjectModel(new DetectableObjectModel().modelName(TOITURE));
+  }
+
+  @Test
+  void quota_provider_analysis_needs_an_analysis_api_key() {
+    var withoutKey = valid().quotaProvider(CreateApiKey.QuotaProviderEnum.ANALYSIS);
+    var blankKey =
+        valid().quotaProvider(CreateApiKey.QuotaProviderEnum.ANALYSIS).analysisApiKey(" ");
+
+    var thrown = assertThrows(BadRequestException.class, () -> subject.accept(withoutKey));
+
+    assertTrue(thrown.getMessage().contains("CreateApiKey.analysisApiKey is mandatory"));
+    assertThrows(BadRequestException.class, () -> subject.accept(blankKey));
+  }
+
+  @Test
+  void quota_provider_analysis_with_its_key_is_accepted() {
+    var request =
+        valid().quotaProvider(CreateApiKey.QuotaProviderEnum.ANALYSIS).analysisApiKey("key");
+
+    assertDoesNotThrow(() -> subject.accept(request));
+    assertDoesNotThrow(
+        () -> subject.accept(valid().quotaProvider(CreateApiKey.QuotaProviderEnum.DASHBOARD)));
+  }
 }

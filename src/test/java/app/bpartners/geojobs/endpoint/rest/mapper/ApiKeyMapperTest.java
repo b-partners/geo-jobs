@@ -5,6 +5,8 @@ import static app.bpartners.geojobs.endpoint.rest.model.ModelName.TOITURE;
 import static app.bpartners.geojobs.endpoint.rest.security.model.Authority.Role.ROLE_INSURANCE;
 import static app.bpartners.geojobs.repository.model.SurfaceUnit.SQUARE_METER;
 import static org.junit.jupiter.api.Assertions.assertEquals;
+import static org.junit.jupiter.api.Assertions.assertFalse;
+import static org.junit.jupiter.api.Assertions.assertTrue;
 import static org.mockito.ArgumentMatchers.any;
 import static org.mockito.Mockito.doNothing;
 import static org.mockito.Mockito.mock;
@@ -14,6 +16,7 @@ import app.bpartners.geojobs.endpoint.rest.model.*;
 import app.bpartners.geojobs.repository.model.community.CommunityAuthorization;
 import app.bpartners.geojobs.repository.model.community.CommunityAuthorizationApiKey;
 import app.bpartners.geojobs.repository.model.community.CommunityAuthorizedZone;
+import app.bpartners.geojobs.repository.model.community.QuotaProvider;
 import app.bpartners.geojobs.validator.CreateApiKeyValidator;
 import java.util.List;
 import org.junit.jupiter.api.Test;
@@ -117,5 +120,36 @@ class ApiKeyMapperTest {
             .keyValue(actual.getFirst().getApiKey())
             .build(),
         actual.getFirst().getApiKeys().getFirst());
+  }
+
+  @Test
+  void map_quota_provider_and_analysis_api_key_to_domain() {
+    doNothing().when(createApiKeyValidatorMock).accept(any());
+    var request =
+        new CreateApiKey()
+            .consumerName("consumerName")
+            .consumerEmail("consumer@email.com")
+            .authorizedZones(List.of())
+            .detectableObjectModel(new DetectableObjectModel().modelName(TOITURE))
+            .consumerType(INSURANCE)
+            .analysisApiKey("analysisApiKey");
+
+    var withoutProvider = subject.toCommunityAuthorization(List.of(request)).getFirst();
+    var onAnalysis =
+        subject
+            .toCommunityAuthorization(
+                List.of(request.quotaProvider(CreateApiKey.QuotaProviderEnum.ANALYSIS)))
+            .getFirst();
+    var onDashboard =
+        subject
+            .toCommunityAuthorization(
+                List.of(request.quotaProvider(CreateApiKey.QuotaProviderEnum.DASHBOARD)))
+            .getFirst();
+
+    assertEquals("analysisApiKey", withoutProvider.getAnalysisApiKey());
+    assertFalse(withoutProvider.hasQuotaProvider());
+    assertEquals(QuotaProvider.ANALYSIS, onAnalysis.getQuotaProvider());
+    assertEquals(QuotaProvider.DASHBOARD, onDashboard.getQuotaProvider());
+    assertTrue(onDashboard.hasQuotaProvider());
   }
 }

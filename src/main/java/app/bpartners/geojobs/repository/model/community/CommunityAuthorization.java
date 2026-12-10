@@ -105,6 +105,10 @@ public class CommunityAuthorization implements Serializable {
         : null;
   }
 
+  public boolean hasQuotaProvider() {
+    return quotaProvider != null;
+  }
+
   public QuotaProvider getQuotaProvider() {
     return quotaProvider == null ? QuotaProvider.DASHBOARD : quotaProvider;
   }

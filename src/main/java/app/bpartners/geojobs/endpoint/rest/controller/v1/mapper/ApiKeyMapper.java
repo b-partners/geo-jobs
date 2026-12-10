@@ -11,6 +11,7 @@ import app.bpartners.geojobs.endpoint.rest.security.model.Authority;
 import app.bpartners.geojobs.repository.model.community.CommunityAuthorization;
 import app.bpartners.geojobs.repository.model.community.CommunityAuthorizationApiKey;
 import app.bpartners.geojobs.repository.model.community.CommunityAuthorizedZone;
+import app.bpartners.geojobs.repository.model.community.QuotaProvider;
 import app.bpartners.geojobs.validator.CreateApiKeyValidator;
 import java.util.List;
 import java.util.Objects;
@@ -44,6 +45,8 @@ public class ApiKeyMapper {
         .name(createApiKey.getConsumerName())
         .email(createApiKey.getConsumerEmail())
         .dashboardApiKey(createApiKey.getDashboardApiKey())
+        .analysisApiKey(createApiKey.getAnalysisApiKey())
+        .quotaProvider(toDomain(createApiKey.getQuotaProvider()))
         .detectableObjectTypes(null) // deprecated
         .detectableModels(getDetectableModels(createApiKey))
         .maxSurface(maxSurface == null ? 0 : maxSurface.doubleValue())
@@ -86,6 +89,16 @@ public class ApiKeyMapper {
                     .multiPolygon(authorizedZone.getZone())
                     .build())
         .toList();
+  }
+
+  private QuotaProvider toDomain(CreateApiKey.QuotaProviderEnum rest) {
+    if (rest == null) {
+      return null;
+    }
+    return switch (rest) {
+      case DASHBOARD -> QuotaProvider.DASHBOARD;
+      case ANALYSIS -> QuotaProvider.ANALYSIS;
+    };
   }
 
   private Authority.Role toDomain(CreateApiKey.ConsumerTypeEnum rest) {
