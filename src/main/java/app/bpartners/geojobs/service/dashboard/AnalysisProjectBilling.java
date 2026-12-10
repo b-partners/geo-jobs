@@ -4,7 +4,8 @@ import app.bpartners.geojobs.model.exception.DashboardUnavailableException;
 import app.bpartners.geojobs.model.exception.PaymentRequiredException;
 import app.bpartners.geojobs.repository.CommunityAuthorizationRepository;
 import app.bpartners.geojobs.repository.model.community.CommunityAuthorization;
-import java.util.function.BiConsumer;
+import app.bpartners.geojobs.service.dashboard.component.AnalysisProject;
+import java.util.function.BiFunction;
 import lombok.extern.slf4j.Slf4j;
 import org.springframework.beans.factory.annotation.Qualifier;
 import org.springframework.http.HttpStatus;
@@ -17,14 +18,17 @@ import org.springframework.web.client.RestClientException;
 public class AnalysisProjectBilling {
   private final AnalysisProjectApi dashboardApi;
   private final AnalysisProjectApi analysisApi;
+  private final QuotaShadow quotaShadow;
   private final CommunityAuthorizationRepository communityAuthorizationRepository;
 
   public AnalysisProjectBilling(
       @Qualifier("dashboardAnalysisProjectApi") AnalysisProjectApi dashboardApi,
       @Qualifier("analysisServiceProjectApi") AnalysisProjectApi analysisApi,
+      QuotaShadow quotaShadow,
       CommunityAuthorizationRepository communityAuthorizationRepository) {
     this.dashboardApi = dashboardApi;
     this.analysisApi = analysisApi;
+    this.quotaShadow = quotaShadow;
     this.communityAuthorizationRepository = communityAuthorizationRepository;
   }
 
@@ -35,14 +39,14 @@ public class AnalysisProjectBilling {
 
   private static String apiKeyOf(CommunityAuthorization community) {
     return switch (community.getQuotaProvider()) {
-      case DASHBOARD -> community.getDashboardApiKey();
+      case DASHBOARD, SHADOW -> community.getDashboardApiKey();
       case ANALYSIS -> community.getAnalysisApiKey();
     };
   }
 
   private AnalysisProjectApi apiOf(CommunityAuthorization community) {
     return switch (community.getQuotaProvider()) {
-      case DASHBOARD -> dashboardApi;
+      case DASHBOARD, SHADOW -> dashboardApi;
       case ANALYSIS -> analysisApi;
     };
   }
@@ -50,12 +54,13 @@ public class AnalysisProjectBilling {
   public boolean register(
       CommunityAuthorization community,
       String subject,
-      BiConsumer<AnalysisProjectApi, String> registration) {
+      BiFunction<AnalysisProjectApi, String, AnalysisProject> registration) {
     if (!isBilled(community)) {
       return false;
     }
+    AnalysisProject registered;
     try {
-      registration.accept(apiOf(community), apiKeyOf(community));
+      registered = registration.apply(apiOf(community), apiKeyOf(community));
     } catch (HttpClientErrorException e) {
       if (!HttpStatus.PAYMENT_REQUIRED.equals(e.getStatusCode())) {
         throw e;
@@ -68,6 +73,7 @@ public class AnalysisProjectBilling {
     } catch (RestClientException e) {
       throw new DashboardUnavailableException(e);
     }
+    quotaShadow.compareRegistration(community, subject, registered, registration);
     return true;
   }
 
@@ -85,6 +91,7 @@ public class AnalysisProjectBilling {
     if (project == null) {
       return;
     }
+    quotaShadow.compareCredits(community, projectKey, subject, project);
     if (project.creditsSufficient() == null) {
       log.warn(
           "{} gave no credit balance for the project of {}", community.getQuotaProvider(), subject);
@@ -100,7 +107,7 @@ public class AnalysisProjectBilling {
     }
   }
 
-  private app.bpartners.geojobs.service.dashboard.component.AnalysisProject retrieveProject(
+  private AnalysisProject retrieveProject(
       CommunityAuthorization community, String projectKey, String subject) {
     try {
       return apiOf(community).get(apiKeyOf(community), projectKey);

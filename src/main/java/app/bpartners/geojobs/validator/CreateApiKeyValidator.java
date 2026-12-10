@@ -28,11 +28,13 @@ public class CreateApiKeyValidator implements Consumer<CreateApiKey> {
         && createApiKey.getDetectableObjectModel().getModelName() == null) {
       exceptionMessageBuilder.append("CreateApiKey.detectableObjectModel.modelName is mandatory. ");
     }
-    if (CreateApiKey.QuotaProviderEnum.ANALYSIS.equals(createApiKey.getQuotaProvider())
+    if ((CreateApiKey.QuotaProviderEnum.ANALYSIS.equals(createApiKey.getQuotaProvider())
+            || CreateApiKey.QuotaProviderEnum.SHADOW.equals(createApiKey.getQuotaProvider()))
         && (createApiKey.getAnalysisApiKey() == null
             || createApiKey.getAnalysisApiKey().isBlank())) {
       exceptionMessageBuilder.append(
-          "CreateApiKey.analysisApiKey is mandatory when CreateApiKey.quotaProvider is ANALYSIS. ");
+          "CreateApiKey.analysisApiKey is mandatory when CreateApiKey.quotaProvider is ANALYSIS or"
+              + " SHADOW. ");
     }
     if (createApiKey.getConsumerType() == null) {
       exceptionMessageBuilder.append("CreateApiKey.consumerType is mandatory.");

@@ -146,6 +146,13 @@ class ApiKeyMapperTest {
                 List.of(request.quotaProvider(CreateApiKey.QuotaProviderEnum.DASHBOARD)))
             .getFirst();
 
+    var onShadow =
+        subject
+            .toCommunityAuthorization(
+                List.of(request.quotaProvider(CreateApiKey.QuotaProviderEnum.SHADOW)))
+            .getFirst();
+
+    assertEquals(QuotaProvider.SHADOW, onShadow.getQuotaProvider());
     assertEquals("analysisApiKey", withoutProvider.getAnalysisApiKey());
     assertFalse(withoutProvider.hasQuotaProvider());
     assertEquals(QuotaProvider.ANALYSIS, onAnalysis.getQuotaProvider());

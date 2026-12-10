@@ -52,7 +52,7 @@ class ThreeDTrackingRegisterTest {
   ThreeDTrackingRegister subject =
       new ThreeDTrackingRegister(
           new AnalysisProjectBilling(
-              analysisProjectApiMock, mock(), communityAuthorizationRepositoryMock),
+              analysisProjectApiMock, mock(), mock(), communityAuthorizationRepositoryMock),
           dashboardRegistrationFailureServiceMock,
           communityAuthorizationRepositoryMock,
           cityJSONRequestRepositoryMock);

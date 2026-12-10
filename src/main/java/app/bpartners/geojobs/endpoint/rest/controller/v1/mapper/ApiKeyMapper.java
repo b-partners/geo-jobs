@@ -98,6 +98,7 @@ public class ApiKeyMapper {
     return switch (rest) {
       case DASHBOARD -> QuotaProvider.DASHBOARD;
       case ANALYSIS -> QuotaProvider.ANALYSIS;
+      case SHADOW -> QuotaProvider.SHADOW;
     };
   }
 

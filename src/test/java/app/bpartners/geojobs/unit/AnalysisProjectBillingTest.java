@@ -18,6 +18,7 @@ import app.bpartners.geojobs.repository.model.community.CommunityAuthorization;
 import app.bpartners.geojobs.repository.model.community.QuotaProvider;
 import app.bpartners.geojobs.service.dashboard.AnalysisProjectApi;
 import app.bpartners.geojobs.service.dashboard.AnalysisProjectBilling;
+import app.bpartners.geojobs.service.dashboard.QuotaShadow;
 import app.bpartners.geojobs.service.dashboard.component.AnalysisProject;
 import java.util.ArrayList;
 import java.util.List;
@@ -34,8 +35,9 @@ class AnalysisProjectBillingTest {
   AnalysisProjectApi dashboardApi = mock(AnalysisProjectApi.class);
   AnalysisProjectApi analysisApi = mock(AnalysisProjectApi.class);
   CommunityAuthorizationRepository repository = mock(CommunityAuthorizationRepository.class);
+  QuotaShadow quotaShadow = mock(QuotaShadow.class);
   AnalysisProjectBilling subject =
-      new AnalysisProjectBilling(dashboardApi, analysisApi, repository);
+      new AnalysisProjectBilling(dashboardApi, analysisApi, quotaShadow, repository);
   final CommunityAuthorization billed =
       CommunityAuthorization.builder().dashboardApiKey("dashboardApiKey").build();
   final CommunityAuthorization billedByAnalysis =
@@ -57,6 +59,7 @@ class AnalysisProjectBillingTest {
             (api, apiKey) -> {
               apis.add(api);
               apiKeys.add(apiKey);
+              return null;
             });
 
     assertTrue(actual);
@@ -76,6 +79,7 @@ class AnalysisProjectBillingTest {
             (api, apiKey) -> {
               apis.add(api);
               apiKeys.add(apiKey);
+              return null;
             });
 
     assertTrue(actual);
@@ -217,5 +221,73 @@ class AnalysisProjectBillingTest {
         .thenReturn(new AnalysisProject("key", false, false, false, List.of(), 0L, true));
 
     assertDoesNotThrow(() -> subject.checkCredits("owner", "key", "subject", "run this"));
+  }
+
+  private static CommunityAuthorization shadowed() {
+    return CommunityAuthorization.builder()
+        .dashboardApiKey("dashboardApiKey")
+        .analysisApiKey("analysisApiKey")
+        .quotaProvider(QuotaProvider.SHADOW)
+        .build();
+  }
+
+  @Test
+  void a_shadowed_community_is_billed_on_the_dashboard_then_compared() {
+    var community = shadowed();
+    var apiKeys = new ArrayList<String>();
+    var apis = new ArrayList<AnalysisProjectApi>();
+    var registered = new AnalysisProject("key", true, false, true, List.of(), 1L, true);
+    java.util.function.BiFunction<AnalysisProjectApi, String, AnalysisProject> registration =
+        (api, apiKey) -> {
+          apis.add(api);
+          apiKeys.add(apiKey);
+          return registered;
+        };
+
+    var actual = subject.register(community, "subject", registration);
+
+    assertTrue(actual);
+    assertEquals(List.of("dashboardApiKey"), apiKeys);
+    assertEquals(List.of(dashboardApi), apis);
+    verify(quotaShadow).compareRegistration(community, "subject", registered, registration);
+  }
+
+  @Test
+  void a_shadowed_community_is_not_compared_when_its_dashboard_registration_fails() {
+    assertThrows(
+        DashboardUnavailableException.class,
+        () ->
+            subject.register(
+                shadowed(),
+                "subject",
+                (api, apiKey) -> {
+                  throw new ResourceAccessException("connection refused");
+                }));
+
+    verify(quotaShadow, never()).compareRegistration(any(), any(), any(), any());
+  }
+
+  @Test
+  void a_shadowed_community_without_dashboard_key_is_not_billed() {
+    var community =
+        CommunityAuthorization.builder()
+            .analysisApiKey("analysisApiKey")
+            .quotaProvider(QuotaProvider.SHADOW)
+            .build();
+
+    assertFalse(AnalysisProjectBilling.isBilled(community));
+  }
+
+  @Test
+  void checkCredits_of_a_shadowed_community_decides_on_the_dashboard_and_compares() {
+    var community = shadowed();
+    var project = new AnalysisProject("key", false, false, false, List.of(), 1L, true);
+    when(repository.findById("owner")).thenReturn(Optional.of(community));
+    when(dashboardApi.get("dashboardApiKey", "key")).thenReturn(project);
+
+    assertDoesNotThrow(() -> subject.checkCredits("owner", "key", "subject", "run this"));
+
+    verify(quotaShadow).compareCredits(community, "key", "subject", project);
+    verify(analysisApi, never()).get(any(), any());
   }
 }

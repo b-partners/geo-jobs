@@ -43,7 +43,7 @@ class DetectionTrackingRegistrationRequestedServiceTest {
   DetectionTrackingRegister detectionTrackingRegister =
       new DetectionTrackingRegister(
           new AnalysisProjectBilling(
-              analysisProjectApiMock, mock(), communityAuthorizationRepositoryMock),
+              analysisProjectApiMock, mock(), mock(), communityAuthorizationRepositoryMock),
           dashboardRegistrationFailureServiceMock,
           communityAuthorizationRepositoryMock,
           detectionRepositoryMock,

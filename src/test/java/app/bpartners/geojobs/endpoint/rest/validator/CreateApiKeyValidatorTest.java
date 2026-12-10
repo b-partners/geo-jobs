@@ -85,6 +85,8 @@ class CreateApiKeyValidatorTest {
 
     assertTrue(thrown.getMessage().contains("CreateApiKey.analysisApiKey is mandatory"));
     assertThrows(BadRequestException.class, () -> subject.accept(blankKey));
+    var shadowWithoutKey = valid().quotaProvider(CreateApiKey.QuotaProviderEnum.SHADOW);
+    assertThrows(BadRequestException.class, () -> subject.accept(shadowWithoutKey));
   }
 
   @Test
@@ -93,6 +95,12 @@ class CreateApiKeyValidatorTest {
         valid().quotaProvider(CreateApiKey.QuotaProviderEnum.ANALYSIS).analysisApiKey("key");
 
     assertDoesNotThrow(() -> subject.accept(request));
+    assertDoesNotThrow(
+        () ->
+            subject.accept(
+                valid()
+                    .quotaProvider(CreateApiKey.QuotaProviderEnum.SHADOW)
+                    .analysisApiKey("key")));
     assertDoesNotThrow(
         () -> subject.accept(valid().quotaProvider(CreateApiKey.QuotaProviderEnum.DASHBOARD)));
   }
