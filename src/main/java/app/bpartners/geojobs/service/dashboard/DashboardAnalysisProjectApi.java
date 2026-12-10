@@ -9,6 +9,7 @@ import app.bpartners.geojobs.service.dashboard.component.AnalysisProject;
 import app.bpartners.geojobs.service.dashboard.component.Register2d;
 import app.bpartners.geojobs.service.dashboard.component.Register3d;
 import org.springframework.beans.factory.annotation.Autowired;
+import org.springframework.context.annotation.Primary;
 import org.springframework.http.HttpEntity;
 import org.springframework.http.HttpHeaders;
 import org.springframework.http.HttpMethod;
@@ -16,6 +17,7 @@ import org.springframework.stereotype.Component;
 import org.springframework.web.client.RestTemplate;
 import org.springframework.web.util.DefaultUriBuilderFactory;
 
+@Primary
 @Component
 public class DashboardAnalysisProjectApi implements AnalysisProjectApi {
   private static final String PROJECT_PATH = "/users/{userId}/analysisProjects/{projectKey}";
