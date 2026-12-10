@@ -18,14 +18,14 @@ import org.springframework.web.client.RestTemplate;
 
 @Disabled("TODO: local use only, disable otherwise")
 @Slf4j
-class AnalysisProjectApiIT {
+class DashboardAnalysisProjectApiIT {
   private final String apiKey = System.getenv("API_KEY");
   final ObjectMapper objectMapper = new ObjectMapper().findAndRegisterModules();
   final ApiConfiguration apiConfiguration =
       new ApiConfiguration(System.getenv("BPARTNERS_API_URL"));
   final RestTemplate restTemplate = new RestTemplate();
-  AnalysisProjectApi subject =
-      new AnalysisProjectApi(
+  DashboardAnalysisProjectApi subject =
+      new DashboardAnalysisProjectApi(
           apiConfiguration, new SecurityApi(restTemplate, apiConfiguration, objectMapper));
 
   @BeforeEach

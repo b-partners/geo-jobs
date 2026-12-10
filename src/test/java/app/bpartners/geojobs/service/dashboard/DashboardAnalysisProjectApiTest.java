@@ -20,21 +20,21 @@ import org.springframework.http.HttpMethod;
 import org.springframework.test.web.client.MockRestServiceServer;
 import org.springframework.web.client.RestTemplate;
 
-class AnalysisProjectApiTest {
+class DashboardAnalysisProjectApiTest {
   static final String BASE_URL = "https://dashboard.example.com";
   static final String API_KEY = "dashboardApiKey";
   static final String RESPONSE = "{\"projectKey\":\"key\",\"creditsSufficient\":true}";
 
   ApiConfiguration apiConfiguration = new ApiConfiguration(BASE_URL);
   SecurityApi securityApiMock = mock();
-  RestTemplate restTemplate = AnalysisProjectApi.strictlyEncodingRestTemplate();
+  RestTemplate restTemplate = DashboardAnalysisProjectApi.strictlyEncodingRestTemplate();
   MockRestServiceServer server = MockRestServiceServer.createServer(restTemplate);
-  AnalysisProjectApi subject;
+  DashboardAnalysisProjectApi subject;
 
   @BeforeEach
   void setUp() {
     when(securityApiMock.retrieveUserId(API_KEY)).thenReturn("user-id");
-    subject = new AnalysisProjectApi(apiConfiguration, securityApiMock, restTemplate);
+    subject = new DashboardAnalysisProjectApi(apiConfiguration, securityApiMock, restTemplate);
   }
 
   @Test
