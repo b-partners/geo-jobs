@@ -8,8 +8,11 @@ import app.bpartners.geojobs.service.dashboard.component.AnalysisProject;
 import app.bpartners.geojobs.service.dashboard.component.Register2d;
 import app.bpartners.geojobs.service.dashboard.component.Register3d;
 import com.fasterxml.jackson.annotation.JsonIgnoreProperties;
+import com.fasterxml.jackson.annotation.JsonInclude;
 import java.time.Instant;
+import java.util.LinkedHashMap;
 import java.util.List;
+import java.util.Map;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.beans.factory.annotation.Value;
 import org.springframework.http.HttpEntity;
@@ -23,8 +26,9 @@ import org.springframework.web.client.RestTemplate;
  * The projects and the quota of a consumer, kept by the analysis api. The key is the one of the
  * consumer in the analysis api, which identifies it: no user id is looked up.
  *
- * <p>Answers are given in the shape of the dashboard's: a project the analysis api does not know
- * yet is a draft whose cost and sufficiency come from the quota of the consumer.
+ * <p>The address, the initiator and the datetime of a registration travel as free metadata, the
+ * zone does not. Answers are given in the shape of the dashboard's: a project the analysis api does
+ * not know yet is a draft whose cost and sufficiency come from the quota of the consumer.
  */
 @Component
 public class AnalysisServiceProjectApi implements AnalysisProjectApi {
@@ -32,6 +36,7 @@ public class AnalysisServiceProjectApi implements AnalysisProjectApi {
   private static final String ANALYSIS_2D_PATH = PROJECT_PATH + "/2d";
   private static final String MODEL_3D_PATH = PROJECT_PATH + "/3d";
   private static final String QUOTA_PATH = "/v1/quota";
+  private static final int MAX_METADATA_VALUE_LENGTH = 512;
   private static final List<String> ALL_STEPS = List.of("ANALYSIS_2D", "MODEL_3D");
   private final RestTemplate restTemplate;
   private final String analysisApiUrl;
@@ -54,7 +59,7 @@ public class AnalysisServiceProjectApi implements AnalysisProjectApi {
             PUT,
             ANALYSIS_2D_PATH,
             projectKey,
-            new RegisterStep(register2d.externalReference()),
+            new RegisterStep(register2d.externalReference(), metadataOf(register2d)),
             Project.class));
   }
 
@@ -66,7 +71,7 @@ public class AnalysisServiceProjectApi implements AnalysisProjectApi {
             PUT,
             MODEL_3D_PATH,
             projectKey,
-            new RegisterStep(register3d.externalReference()),
+            new RegisterStep(register3d.externalReference(), metadataOf(register3d)),
             Project.class));
   }
 
@@ -129,7 +134,42 @@ public class AnalysisServiceProjectApi implements AnalysisProjectApi {
         unlimited || quota.balance() >= quota.costPerProject());
   }
 
-  private record RegisterStep(String externalReference) {}
+  private static Map<String, String> metadataOf(Register2d register2d) {
+    var metadata = new LinkedHashMap<String, String>();
+    put(metadata, "address", register2d.address());
+    put(metadata, "detectionIdentifier", register2d.detectionIdentifier());
+    put(
+        metadata,
+        "creationDatetime",
+        register2d.creationDatetime() == null ? null : register2d.creationDatetime().toString());
+    var initiator = register2d.initiator();
+    if (initiator != null) {
+      put(metadata, "initiatorName", initiator.name());
+      put(metadata, "initiatorEmail", initiator.email());
+      put(metadata, "initiatorPhoneNumber", initiator.phoneNumber());
+    }
+    return metadata;
+  }
+
+  private static Map<String, String> metadataOf(Register3d register3d) {
+    var metadata = new LinkedHashMap<String, String>();
+    put(metadata, "address", register3d.address());
+    return metadata;
+  }
+
+  private static void put(Map<String, String> metadata, String key, String value) {
+    if (value != null && !value.isBlank()) {
+      metadata.put(
+          key,
+          value.length() > MAX_METADATA_VALUE_LENGTH
+              ? value.substring(0, MAX_METADATA_VALUE_LENGTH)
+              : value);
+    }
+  }
+
+  private record RegisterStep(
+      String externalReference,
+      @JsonInclude(JsonInclude.Include.NON_EMPTY) Map<String, String> metadata) {}
 
   @JsonIgnoreProperties(ignoreUnknown = true)
   private record Project(
