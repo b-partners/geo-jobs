@@ -3,8 +3,6 @@ package app.bpartners.geojobs.service;
 import static java.util.UUID.randomUUID;
 
 import app.bpartners.geojobs.concurrency.Workers;
-import app.bpartners.geojobs.endpoint.event.EventProducer;
-import app.bpartners.geojobs.endpoint.event.model.DetectionTrackingRegistrationRequested;
 import app.bpartners.geojobs.file.bucket.BucketComponent;
 import app.bpartners.geojobs.file.bucket.BucketObjectCopier;
 import app.bpartners.geojobs.file.bucket.CustomBucketComponent;
@@ -55,7 +53,6 @@ public class DetectionReuseService {
   private final BucketComponent bucketComponent;
   private final CustomBucketComponent customBucketComponent;
   private final Workers workers;
-  private final EventProducer eventProducer;
   private final DetectionSucceededService detectionSucceededService;
   private final ZoneSimilarityConf zoneSimilarityConf;
 
@@ -384,7 +381,6 @@ public class DetectionReuseService {
       if (!copied.isSynchronous()) {
         detectionSucceededService.acceptReused(copied);
       }
-      eventProducer.accept(List.of(new DetectionTrackingRegistrationRequested(copied.getId())));
     } catch (RuntimeException e) {
       log.error(
           "Could not notify the completion of reused detection(e2Id={})",

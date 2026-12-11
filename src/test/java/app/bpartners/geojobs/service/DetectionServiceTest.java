@@ -48,7 +48,6 @@ import app.bpartners.geojobs.job.model.statistic.TaskStatistic;
 import app.bpartners.geojobs.model.exception.ApiException;
 import app.bpartners.geojobs.model.exception.BadRequestException;
 import app.bpartners.geojobs.model.exception.NotFoundException;
-import app.bpartners.geojobs.model.exception.PaymentRequiredException;
 import app.bpartners.geojobs.model.page.BoundedPageSize;
 import app.bpartners.geojobs.model.page.PageFromOne;
 import app.bpartners.geojobs.repository.*;
@@ -203,7 +202,6 @@ class DetectionServiceTest {
   DetectionRoofSlopeValidator detectionRoofSlopeValidatorMock = mock();
   BuildingFinder buildingFinderMock = mock();
   FeatureVggRequestedService featureVggRequestedServiceMock = mock();
-  DetectionCreditGuard detectionCreditGuardMock = mock();
   DetectionReuseService detectionReuseServiceMock = mock();
 
   DetectionService subject =
@@ -242,7 +240,6 @@ class DetectionServiceTest {
               fileWriterMock,
               detectionRoofSlopeValidatorMock,
               featureVggRequestedServiceMock,
-              detectionCreditGuardMock,
               detectionReuseServiceMock));
 
   private static MapLayerActual latestDefaultLayer() {
@@ -1249,30 +1246,6 @@ class DetectionServiceTest {
         .taskStatusStatistics(new ArrayList<>())
         .jobType(geoJobType)
         .build();
-  }
-
-  @Test
-  void configure_addresses_is_refused_when_credits_are_insufficient() {
-    var detectionId = randomUUID().toString();
-    var communityOwnerId = randomUUID().toString();
-    var detection =
-        detectionCreator.create(detectionId, randomUUID().toString(), communityOwnerId, null);
-    var addresses = List.of("11-7 Rue Mot, 94120 Fontenay-sous-Bois, France", "1 Rue de Rivoli");
-    when(detectionRepositoryMock.findByEndToEndIdAndCommunityOwnerId(any(), any()))
-        .thenReturn(Optional.of(detection));
-    var principalMock = mock(Principal.class);
-    when(principalMock.getPassword()).thenReturn("dummy");
-    when(authProviderMock.getPrincipal()).thenReturn(principalMock);
-    doThrow(new PaymentRequiredException("Not enough analysis credits"))
-        .when(detectionCreditGuardMock)
-        .accept(detection.getCommunityOwnerId(), detectionId, detection.getProjectKey(), List.of());
-
-    assertThrows(
-        PaymentRequiredException.class,
-        () -> subject.configureDetectionAddresses(detectionId, addresses));
-
-    verify(detectionRepositoryMock, never()).save(any());
-    verify(detectionAddressConsumerMock, never()).accept(any());
   }
 
   @Test

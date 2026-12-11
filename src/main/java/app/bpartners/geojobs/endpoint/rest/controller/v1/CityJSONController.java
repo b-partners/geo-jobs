@@ -16,7 +16,6 @@ import app.bpartners.geojobs.service.CityJSONRequestExportService;
 import app.bpartners.geojobs.service.CityJSONRequestService;
 import app.bpartners.geojobs.service.FeatureAddressConverter;
 import app.bpartners.geojobs.service.RoofIntersectionsService;
-import app.bpartners.geojobs.service.ThreeDCreditGuard;
 import app.bpartners.geojobs.validator.CreateCityJSONRequestValidator;
 import app.bpartners.geojobs.validator.CreateRoofIntersectionsValidator;
 import app.bpartners.geojobs.validator.ThreeDAddressesRequestValidator;
@@ -36,7 +35,6 @@ public class CityJSONController {
   private final FeatureAddressConverter featureAddressConverter;
   private final CreateRoofIntersectionsValidator createRoofIntersectionsValidator;
   private final RoofIntersectionsService roofIntersectionsService;
-  private final ThreeDCreditGuard threeDCreditGuard;
   private final CityJSONRequestExportService cityJSONRequestExportService;
   private final CreateDetectionExportRequestValidator createDetectionExportRequestValidator;
 
@@ -84,7 +82,6 @@ public class CityJSONController {
 
     var toProcess =
         cityJSONRequestMapper.createToDomain(requestIdentifier, threeDRequest, communityOwnerId);
-    threeDCreditGuard.accept(toProcess);
 
     return cityJSONRequestMapper.toRestThreeDResponseStatus(
         cityJSONRequestService.process(toProcess));
@@ -100,7 +97,6 @@ public class CityJSONController {
 
     var toProcess =
         cityJSONRequestMapper.createToDomain(requestIdentifier, threeDRequest, communityOwnerId);
-    threeDCreditGuard.accept(toProcess);
 
     return cityJSONRequestMapper.toRestThreeDResponseStatus(
         cityJSONRequestService.processSync(toProcess));
@@ -124,7 +120,6 @@ public class CityJSONController {
       var request = new ThreeDRequest().delimitations(convertedAddressesToDelimitations);
       var toProcess =
           cityJSONRequestMapper.createToDomain(requestIdentifier, request, communityOwnerId);
-      threeDCreditGuard.accept(toProcess);
       return cityJSONRequestMapper.toRestThreeDResponseStatus(
           cityJSONRequestService.process(toProcess));
     }

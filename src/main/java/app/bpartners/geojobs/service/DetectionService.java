@@ -92,7 +92,6 @@ public class DetectionService {
   private final FileWriter fileWriter;
   private final DetectionRoofSlopeValidator detectionRoofSlopeValidator;
   private final FeatureVggRequestedService featureVggRequestedService;
-  private final DetectionCreditGuard detectionCreditGuard;
   private final DetectionReuseService detectionReuseService;
 
   public Detection getByZoneDetectionJob(ZoneDetectionJob zoneDetectionJob) {
@@ -214,8 +213,6 @@ public class DetectionService {
 
   public Detection configureDetectionAddresses(String detectionId, List<String> addresses) {
     var detection = getDetectionByE2IdOrId(detectionId);
-    detectionCreditGuard.accept(
-        detection.getCommunityOwnerId(), detectionId, detection.getProjectKey(), List.of());
     var savedDetection =
         detectionRepository.save(detection.toBuilder().convertedAddresses(addresses).build());
 

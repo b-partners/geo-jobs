@@ -36,7 +36,6 @@ import app.bpartners.geojobs.service.CityJSONRequestExportService;
 import app.bpartners.geojobs.service.CityJSONRequestService;
 import app.bpartners.geojobs.service.FeatureAddressConverter;
 import app.bpartners.geojobs.service.RoofIntersectionsService;
-import app.bpartners.geojobs.service.ThreeDCreditGuard;
 import app.bpartners.geojobs.validator.CreateCityJSONRequestValidator;
 import app.bpartners.geojobs.validator.CreateRoofIntersectionsValidator;
 import app.bpartners.geojobs.validator.ThreeDAddressesRequestValidator;
@@ -61,7 +60,6 @@ class CityJSONControllerTest {
   FeatureAddressConverter featureAddressConverterMock = mock();
   CreateRoofIntersectionsValidator createRoofIntersectionsValidatorMock = mock();
   RoofIntersectionsService roofIntersectionsServiceMock = mock();
-  ThreeDCreditGuard threeDCreditGuardMock = mock();
   CityJSONRequestExportService cityJSONRequestExportServiceMock = mock();
   CreateDetectionExportRequestValidator createDetectionExportRequestValidatorMock = mock();
 
@@ -77,7 +75,6 @@ class CityJSONControllerTest {
           featureAddressConverterMock,
           createRoofIntersectionsValidatorMock,
           roofIntersectionsServiceMock,
-          threeDCreditGuardMock,
           cityJSONRequestExportServiceMock,
           createDetectionExportRequestValidatorMock);
 
@@ -146,11 +143,9 @@ class CityJSONControllerTest {
         inOrder(
             createCityJSONRequestValidatorMock,
             cityJSONRequestValidatorMock,
-            threeDCreditGuardMock,
             cityJSONRequestServiceMock);
     order.verify(createCityJSONRequestValidatorMock).accept(threeDRequest);
     order.verify(cityJSONRequestValidatorMock).accept(REQUEST_ID, COMMUNITY_ID);
-    order.verify(threeDCreditGuardMock).accept(domainRequest);
     order.verify(cityJSONRequestServiceMock).process(domainRequest);
   }
 
@@ -164,7 +159,6 @@ class CityJSONControllerTest {
     assertSame(restResponse, actual);
     verify(createCityJSONRequestValidatorMock).accept(threeDRequest, false);
     verify(cityJSONRequestValidatorMock).accept(REQUEST_ID, COMMUNITY_ID);
-    verify(threeDCreditGuardMock).accept(domainRequest);
     verify(cityJSONRequestServiceMock).processSync(domainRequest);
   }
 
@@ -189,7 +183,6 @@ class CityJSONControllerTest {
     assertSame(restResponse, actual);
     verify(threeDAddressesRequestValidatorMock).accept(addressesRequest);
     verify(cityJSONRequestValidatorMock).accept(REQUEST_ID, COMMUNITY_ID);
-    verify(threeDCreditGuardMock).accept(domainRequest);
     verify(cityJSONRequestMapperMock)
         .createToDomain(
             eq(REQUEST_ID),

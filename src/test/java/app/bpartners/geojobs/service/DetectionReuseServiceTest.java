@@ -22,8 +22,6 @@ import static org.mockito.Mockito.verifyNoInteractions;
 import static org.mockito.Mockito.when;
 
 import app.bpartners.geojobs.concurrency.Workers;
-import app.bpartners.geojobs.endpoint.event.EventProducer;
-import app.bpartners.geojobs.endpoint.event.model.DetectionTrackingRegistrationRequested;
 import app.bpartners.geojobs.endpoint.rest.model.DelimitationType;
 import app.bpartners.geojobs.endpoint.rest.model.GeoServerParameter;
 import app.bpartners.geojobs.endpoint.rest.model.GeoServerProperties;
@@ -42,7 +40,6 @@ import java.util.List;
 import java.util.Optional;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
-import org.mockito.ArgumentCaptor;
 import org.springframework.data.domain.Pageable;
 import software.amazon.awssdk.services.s3.model.S3Object;
 
@@ -65,7 +62,6 @@ class DetectionReuseServiceTest {
   BucketObjectCopier bucketObjectCopier = mock();
   BucketComponent bucketComponent = mock();
   CustomBucketComponent customBucketComponent = mock();
-  EventProducer eventProducer = mock();
   DetectionSucceededService detectionSucceededService = mock();
   DetectionReuseService subject =
       new DetectionReuseService(
@@ -75,7 +71,6 @@ class DetectionReuseServiceTest {
           bucketComponent,
           customBucketComponent,
           new Workers(),
-          eventProducer,
           detectionSucceededService,
           ZoneSimilarityConf.defaults());
 
@@ -156,7 +151,7 @@ class DetectionReuseServiceTest {
 
     assertTrue(subject.reuseResultsOf(target(SQUARE)).isEmpty());
 
-    verifyNoInteractions(bucketObjectCopier, eventProducer);
+    verifyNoInteractions(bucketObjectCopier);
     verify(detectionRepository, never()).save(any());
   }
 
@@ -302,7 +297,6 @@ class DetectionReuseServiceTest {
     verify(detectionRepository, never()).save(any());
     verify(bucketObjectCopier).deleteQuietly("geoJson/target/zone.zip");
     verify(bucketObjectCopier, never()).deleteQuietly("vgg/target/zone.json");
-    verifyNoInteractions(eventProducer);
   }
 
   @Test
@@ -317,27 +311,21 @@ class DetectionReuseServiceTest {
   }
 
   @Test
-  void an_asynchronous_copy_notifies_the_client_and_registers_the_analysis() {
+  void an_asynchronous_copy_notifies_the_client() {
     whenCandidates(List.of(source("latest", "L1")));
 
     var actual = subject.reuseResultsOf(target(SQUARE)).orElseThrow();
 
     verify(detectionSucceededService).acceptReused(actual);
-    var events = ArgumentCaptor.forClass(List.class);
-    verify(eventProducer).accept(events.capture());
-    assertTrue(
-        events.getValue().getFirst() instanceof DetectionTrackingRegistrationRequested event
-            && "target".equals(event.getDetectionIdentifier()));
   }
 
   @Test
-  void a_synchronous_copy_only_registers_the_analysis() {
+  void a_synchronous_copy_does_not_notify_the_client() {
     whenCandidates(List.of(source("latest", "L1")));
 
     subject.reuseResultsOf(target(SQUARE).toBuilder().isSynchronous(true).build());
 
     verifyNoInteractions(detectionSucceededService);
-    verify(eventProducer).accept(any());
   }
 
   @Test
@@ -504,7 +492,6 @@ class DetectionReuseServiceTest {
             bucketComponent,
             customBucketComponent,
             new Workers(),
-            eventProducer,
             detectionSucceededService,
             new ZoneSimilarityConf(false, 0.95, 1.0));
     whenNearby(List.of(nearbySource("near", SHIFTED_40_CM)));

@@ -169,9 +169,6 @@ public class Detection implements Serializable {
   @Getter(AccessLevel.NONE)
   private Boolean debugMode;
 
-  @Column(name = "dashboard_registration_datetime")
-  private Instant dashboardRegistrationDatetime;
-
   @Column(name = "project_key")
   private String projectKey;
 
@@ -201,10 +198,6 @@ public class Detection implements Serializable {
 
   public boolean isReusedFromAnotherDetection() {
     return sourceDetectionId != null;
-  }
-
-  public boolean isDashboardRegistrationCompleted() {
-    return dashboardRegistrationDatetime != null;
   }
 
   public boolean isAnnotationDeliveryEnable() {
