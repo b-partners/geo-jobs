@@ -38,14 +38,18 @@ public class ApiKeyAuthenticator implements UsernamePasswordAuthenticator {
 
   private HashSet<Authority> getAuthorities(String candidateApiKey) {
     HashSet<Authority> authorities = new HashSet<>();
-    var authenticatedCommunity =
+    var authorization =
         caRepository
             .findByApiKey(candidateApiKey)
-            .filter(authorization -> !authorization.isApiKeyRevoked())
-            .filter(authorization -> !isRevoked(authorization, candidateApiKey))
-            .orElseThrow(() -> new BadCredentialsException("Bad credentials"));
+            .orElseThrow(() -> new BadCredentialsException("Bad credentials: api key unknown"));
+    if (authorization.isApiKeyRevoked()) {
+      throw new BadCredentialsException("Bad credentials: access revoked");
+    }
+    if (isRevoked(authorization, candidateApiKey)) {
+      throw new BadCredentialsException("Bad credentials: api key revoked");
+    }
     // communityUserSubscriptionAuthorizer.accept(authenticatedCommunity); TODO: uncomment
-    authorities.add(new Authority(authenticatedCommunity.getRole()));
+    authorities.add(new Authority(authorization.getRole()));
     return authorities;
   }
 
