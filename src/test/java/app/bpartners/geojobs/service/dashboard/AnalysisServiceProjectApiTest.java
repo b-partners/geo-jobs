@@ -121,7 +121,7 @@ class AnalysisServiceProjectApiTest {
             content()
                 .json(
                     """
-                    {"externalReference":"ref","metadata":{
+                    {"consumerReference":"ref","metadata":{
                       "address":"1 rue de la Paix","detectionIdentifier":"d1",
                       "creationDatetime":"2026-01-01T00:00:00Z",
                       "initiatorName":"name","initiatorEmail":"a@b.co"}}
@@ -152,7 +152,7 @@ class AnalysisServiceProjectApiTest {
         .andExpect(method(PUT))
         .andExpect(
             content()
-                .json("{\"externalReference\":null,\"metadata\":{\"address\":\"address\"}}", true))
+                .json("{\"consumerReference\":null,\"metadata\":{\"address\":\"address\"}}", true))
         .andRespond(withSuccess(BILLED_PROJECT, APPLICATION_JSON));
 
     subject.register3d(API_KEY, "city-json:request", new Register3d("address"));
@@ -192,14 +192,14 @@ class AnalysisServiceProjectApiTest {
   void a_description_without_address_sends_no_metadata_and_a_long_value_is_cut() {
     server
         .expect(requestTo(URI.create(BASE_URL + "/v1/projects/k/3d")))
-        .andExpect(content().json("{\"externalReference\":null}", true))
+        .andExpect(content().json("{\"consumerReference\":null}", true))
         .andRespond(withSuccess(BILLED_PROJECT, APPLICATION_JSON));
     server
         .expect(requestTo(URI.create(BASE_URL + "/v1/projects/k/3d")))
         .andExpect(
             content()
                 .json(
-                    "{\"externalReference\":null,\"metadata\":{\"address\":\""
+                    "{\"consumerReference\":null,\"metadata\":{\"address\":\""
                         + "a".repeat(512)
                         + "\"}}",
                     true))

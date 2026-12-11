@@ -168,7 +168,7 @@ public class AnalysisServiceProjectApi implements AnalysisProjectApi {
   }
 
   private record RegisterStep(
-      String externalReference,
+      String consumerReference,
       @JsonInclude(JsonInclude.Include.NON_EMPTY) Map<String, String> metadata) {}
 
   @JsonIgnoreProperties(ignoreUnknown = true)
