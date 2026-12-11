@@ -37,6 +37,9 @@ public class ApiKeyAuthenticator implements UsernamePasswordAuthenticator {
   }
 
   private HashSet<Authority> getAuthorities(String candidateApiKey) {
+    if (candidateApiKey == null || candidateApiKey.isBlank()) {
+      throw new BadCredentialsException("Bad credentials: api key missing");
+    }
     HashSet<Authority> authorities = new HashSet<>();
     var authorization =
         caRepository
