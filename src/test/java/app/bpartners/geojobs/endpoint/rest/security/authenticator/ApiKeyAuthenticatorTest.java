@@ -2,7 +2,9 @@ package app.bpartners.geojobs.endpoint.rest.security.authenticator;
 
 import static app.bpartners.geojobs.endpoint.rest.security.authenticator.ApiKeyAuthenticator.API_KEY_HEADER;
 import static app.bpartners.geojobs.endpoint.rest.security.model.Authority.Role.ROLE_COMMUNITY;
+import static java.util.UUID.randomUUID;
 import static org.junit.jupiter.api.Assertions.assertDoesNotThrow;
+import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertThrows;
 import static org.mockito.Mockito.mock;
 import static org.mockito.Mockito.when;
@@ -51,7 +53,35 @@ class ApiKeyAuthenticatorTest {
     var revoked = RevokedApiKey.builder().revokedApiKeyValue(KEY).build();
     when(repository.findByApiKey(KEY)).thenReturn(Optional.of(community(List.of(revoked))));
 
-    assertThrows(BadCredentialsException.class, () -> authenticate(KEY));
+    var exception = assertThrows(BadCredentialsException.class, () -> authenticate(KEY));
+
+    assertEquals("Bad credentials: api key revoked", exception.getMessage());
+  }
+
+  @Test
+  void unknown_key_is_refused() {
+    var unknownKey = randomUUID().toString();
+    when(repository.findByApiKey(unknownKey)).thenReturn(Optional.empty());
+
+    var exception = assertThrows(BadCredentialsException.class, () -> authenticate(unknownKey));
+
+    assertEquals("Bad credentials: api key unknown", exception.getMessage());
+  }
+
+  @Test
+  void key_of_a_community_with_revoked_access_is_refused() {
+    var apiKey = randomUUID().toString();
+    var community =
+        CommunityAuthorization.builder()
+            .id(randomUUID().toString())
+            .role(ROLE_COMMUNITY)
+            .isApiKeyRevoked(true)
+            .build();
+    when(repository.findByApiKey(apiKey)).thenReturn(Optional.of(community));
+
+    var exception = assertThrows(BadCredentialsException.class, () -> authenticate(apiKey));
+
+    assertEquals("Bad credentials: access revoked", exception.getMessage());
   }
 
   @Test
