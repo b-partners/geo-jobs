@@ -42,8 +42,8 @@ class DetectionTrackingRegistrationRequestedServiceTest {
   DetectionAddressResolver detectionAddressResolverMock = mock();
   DetectionTrackingRegister detectionTrackingRegister =
       new DetectionTrackingRegister(
-          analysisProjectApiMock,
-          new AnalysisProjectBilling(analysisProjectApiMock, communityAuthorizationRepositoryMock),
+          new AnalysisProjectBilling(
+              analysisProjectApiMock, mock(), mock(), communityAuthorizationRepositoryMock),
           dashboardRegistrationFailureServiceMock,
           communityAuthorizationRepositoryMock,
           detectionRepositoryMock,

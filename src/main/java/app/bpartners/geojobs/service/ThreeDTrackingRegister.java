@@ -9,7 +9,6 @@ import app.bpartners.geojobs.model.exception.NotFoundException;
 import app.bpartners.geojobs.repository.CityJSONRequestRepository;
 import app.bpartners.geojobs.repository.CommunityAuthorizationRepository;
 import app.bpartners.geojobs.repository.model.cityjson.CityJSONRequest;
-import app.bpartners.geojobs.service.dashboard.AnalysisProjectApi;
 import app.bpartners.geojobs.service.dashboard.AnalysisProjectBilling;
 import app.bpartners.geojobs.service.dashboard.AnalysisProjectKeys;
 import app.bpartners.geojobs.service.dashboard.component.Register3d;
@@ -21,7 +20,6 @@ import org.springframework.stereotype.Component;
 @Component
 @RequiredArgsConstructor
 public class ThreeDTrackingRegister {
-  private final AnalysisProjectApi analysisProjectApi;
   private final AnalysisProjectBilling analysisProjectBilling;
   private final DashboardRegistrationFailureService dashboardRegistrationFailureService;
   private final CommunityAuthorizationRepository communityAuthorizationRepository;
@@ -49,7 +47,7 @@ public class ThreeDTrackingRegister {
           analysisProjectBilling.register(
               community,
               "3D request " + request.getId(),
-              apiKey -> analysisProjectApi.register3d(apiKey, projectKey, register3d));
+              (api, apiKey) -> api.register3d(apiKey, projectKey, register3d));
     } catch (DashboardUnavailableException e) {
       dashboardRegistrationFailureService.recordFailure(
           THREE_D_3D, request.getId(), communityOwnerId, projectKey, register3d, e);

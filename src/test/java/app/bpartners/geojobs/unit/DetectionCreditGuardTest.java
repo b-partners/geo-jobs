@@ -34,7 +34,8 @@ class DetectionCreditGuardTest {
   CommunityAuthorizationRepository communityAuthorizationRepositoryMock = mock();
   DetectionCreditGuard subject =
       new DetectionCreditGuard(
-          new AnalysisProjectBilling(analysisProjectApiMock, communityAuthorizationRepositoryMock));
+          new AnalysisProjectBilling(
+              analysisProjectApiMock, mock(), mock(), communityAuthorizationRepositoryMock));
 
   final List<Feature> square = List.of(feature(SQUARE));
   final List<Feature> squares = List.of(feature(SQUARE), feature(OTHER_SQUARE));

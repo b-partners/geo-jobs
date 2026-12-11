@@ -7,7 +7,6 @@ import app.bpartners.geojobs.model.exception.DashboardUnavailableException;
 import app.bpartners.geojobs.repository.CommunityAuthorizationRepository;
 import app.bpartners.geojobs.repository.DetectionRepository;
 import app.bpartners.geojobs.repository.model.detection.Detection;
-import app.bpartners.geojobs.service.dashboard.AnalysisProjectApi;
 import app.bpartners.geojobs.service.dashboard.AnalysisProjectBilling;
 import app.bpartners.geojobs.service.dashboard.AnalysisProjectKeys;
 import app.bpartners.geojobs.service.dashboard.component.DetectionInitiator;
@@ -21,7 +20,6 @@ import org.springframework.stereotype.Component;
 @Component
 @RequiredArgsConstructor
 public class DetectionTrackingRegister implements BiConsumer<Detection, String> {
-  private final AnalysisProjectApi analysisProjectApi;
   private final AnalysisProjectBilling analysisProjectBilling;
   private final DashboardRegistrationFailureService dashboardRegistrationFailureService;
   private final CommunityAuthorizationRepository communityAuthorizationRepository;
@@ -55,7 +53,7 @@ public class DetectionTrackingRegister implements BiConsumer<Detection, String> 
           analysisProjectBilling.register(
               community,
               "Detection " + detection.getId(),
-              apiKey -> analysisProjectApi.register2d(apiKey, projectKey, register2d));
+              (api, apiKey) -> api.register2d(apiKey, projectKey, register2d));
     } catch (DashboardUnavailableException e) {
       dashboardRegistrationFailureService.recordFailure(
           DETECTION_2D,

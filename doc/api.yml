@@ -3044,6 +3044,21 @@ components:
           description: |
             Dashboard API key to store as is for the created consumer.
             When not provided, the key is retrieved from, or generated in, the BirdIA dashboard.
+        analysisApiKey:
+          type: string
+          description: |
+            API key of the consumer in the analysis API, which keeps its projects and its quota.
+            Mandatory to set quotaProvider to ANALYSIS or SHADOW.
+        quotaProvider:
+          type: string
+          enum:
+            - DASHBOARD
+            - ANALYSIS
+            - SHADOW
+          description: |
+            Where the projects and the quota of the consumer are kept and billed.
+            SHADOW bills on the dashboard and replays the same calls on the analysis API to compare their answers, which never change the outcome.
+            When not provided, an existing consumer keeps its provider and a new one is on DASHBOARD.
         consumerType:
           type: string
           enum:

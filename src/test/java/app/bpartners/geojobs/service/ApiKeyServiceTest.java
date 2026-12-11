@@ -14,6 +14,7 @@ import app.bpartners.geojobs.model.security.ApiKey;
 import app.bpartners.geojobs.repository.CommunityAuthorizationRepository;
 import app.bpartners.geojobs.repository.model.community.CommunityAuthorization;
 import app.bpartners.geojobs.repository.model.community.CommunityAuthorizationApiKey;
+import app.bpartners.geojobs.repository.model.community.QuotaProvider;
 import app.bpartners.geojobs.repository.model.community.RevokedApiKey;
 import java.time.Instant;
 import java.util.ArrayList;
@@ -128,6 +129,47 @@ class ApiKeyServiceTest {
     assertEquals(new ApiKey("key-a", OLD), actual.get(0));
     verify(communityAuthorizationRepository).save(existing);
     assertEquals("new-dashboard-key", existing.getDashboardApiKey());
+  }
+
+  @Test
+  void quota_provider_and_analysis_key_of_an_existing_consumer_are_updated() {
+    var existing = existing("a@mail.com", key("a", "key-a", OLD));
+    givenStored(existing);
+    var requested = requested("a@mail.com", "x");
+    requested.setAnalysisApiKey("analysis-key");
+    requested.setQuotaProvider(QuotaProvider.ANALYSIS);
+
+    apiKeyService.generateApiKeys(List.of(requested));
+
+    verify(communityAuthorizationRepository).save(existing);
+    assertEquals("analysis-key", existing.getAnalysisApiKey());
+    assertEquals(QuotaProvider.ANALYSIS, existing.getQuotaProvider());
+  }
+
+  @Test
+  void an_existing_consumer_keeps_its_quota_provider_when_the_request_gives_none() {
+    var existing = existing("a@mail.com", key("a", "key-a", OLD));
+    existing.setAnalysisApiKey("analysis-key");
+    existing.setQuotaProvider(QuotaProvider.ANALYSIS);
+    givenStored(existing);
+
+    apiKeyService.generateApiKeys(List.of(requested("a@mail.com", "x")));
+
+    verify(communityAuthorizationRepository, never()).save(any());
+    assertEquals(QuotaProvider.ANALYSIS, existing.getQuotaProvider());
+  }
+
+  @Test
+  void an_existing_consumer_goes_back_to_the_dashboard_when_the_request_says_so() {
+    var existing = existing("a@mail.com", key("a", "key-a", OLD));
+    existing.setQuotaProvider(QuotaProvider.ANALYSIS);
+    givenStored(existing);
+    var requested = requested("a@mail.com", "x");
+    requested.setQuotaProvider(QuotaProvider.DASHBOARD);
+
+    apiKeyService.generateApiKeys(List.of(requested));
+
+    assertEquals(QuotaProvider.DASHBOARD, existing.getQuotaProvider());
   }
 
   @Test

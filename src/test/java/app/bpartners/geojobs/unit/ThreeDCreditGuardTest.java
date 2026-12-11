@@ -36,7 +36,8 @@ class ThreeDCreditGuardTest {
   CommunityAuthorizationRepository communityAuthorizationRepositoryMock = mock();
   ThreeDCreditGuard subject =
       new ThreeDCreditGuard(
-          new AnalysisProjectBilling(analysisProjectApiMock, communityAuthorizationRepositoryMock));
+          new AnalysisProjectBilling(
+              analysisProjectApiMock, mock(), mock(), communityAuthorizationRepositoryMock));
 
   final String communityOwnerId = randomUUID().toString();
   final String dashboardApiKey = "dashboardApiKey";

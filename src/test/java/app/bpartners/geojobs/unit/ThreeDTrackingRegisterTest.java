@@ -51,8 +51,8 @@ class ThreeDTrackingRegisterTest {
   CityJSONRequestRepository cityJSONRequestRepositoryMock = mock();
   ThreeDTrackingRegister subject =
       new ThreeDTrackingRegister(
-          analysisProjectApiMock,
-          new AnalysisProjectBilling(analysisProjectApiMock, communityAuthorizationRepositoryMock),
+          new AnalysisProjectBilling(
+              analysisProjectApiMock, mock(), mock(), communityAuthorizationRepositoryMock),
           dashboardRegistrationFailureServiceMock,
           communityAuthorizationRepositoryMock,
           cityJSONRequestRepositoryMock);
