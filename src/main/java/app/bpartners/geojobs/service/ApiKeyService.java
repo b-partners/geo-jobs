@@ -60,16 +60,6 @@ public class ApiKeyService {
       existing.setDashboardApiKey(requested.getDashboardApiKey());
       changed = true;
     }
-    if (requested.getAnalysisApiKey() != null
-        && !requested.getAnalysisApiKey().equals(existing.getAnalysisApiKey())) {
-      existing.setAnalysisApiKey(requested.getAnalysisApiKey());
-      changed = true;
-    }
-    if (requested.hasQuotaProvider()
-        && requested.getQuotaProvider() != existing.getQuotaProvider()) {
-      existing.setQuotaProvider(requested.getQuotaProvider());
-      changed = true;
-    }
     if (existing.getMostRecentApiKey() == null) {
       addRequestedApiKey(existing, requestedApiKey);
       changed = true;

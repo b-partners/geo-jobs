@@ -40,12 +40,6 @@ public class CommunityAuthorization implements Serializable {
 
   @Column private String dashboardApiKey;
 
-  @Column private String analysisApiKey;
-
-  @Column
-  @Enumerated(STRING)
-  private QuotaProvider quotaProvider;
-
   @Column private boolean isApiKeyRevoked;
 
   @Column private double maxSurface;
@@ -103,14 +97,6 @@ public class CommunityAuthorization implements Serializable {
             .max(comparing(CommunityAuthorizationApiKey::getCreationDatetime, naturalOrder()))
             .orElse(null)
         : null;
-  }
-
-  public boolean hasQuotaProvider() {
-    return quotaProvider != null;
-  }
-
-  public QuotaProvider getQuotaProvider() {
-    return quotaProvider == null ? QuotaProvider.DASHBOARD : quotaProvider;
   }
 
   public String getApiKey() {

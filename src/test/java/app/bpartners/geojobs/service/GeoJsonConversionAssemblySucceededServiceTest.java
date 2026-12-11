@@ -6,7 +6,6 @@ import static org.junit.jupiter.api.Assertions.assertDoesNotThrow;
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.mockito.Mockito.*;
 
-import app.bpartners.geojobs.endpoint.event.EventProducer;
 import app.bpartners.geojobs.endpoint.event.model.GeoJsonConversionAssemblySucceeded;
 import app.bpartners.geojobs.file.bucket.BucketComponent;
 import app.bpartners.geojobs.job.model.JobStatus;
@@ -33,7 +32,6 @@ class GeoJsonConversionAssemblySucceededServiceTest {
   HTMLTemplateParser htmlTemplateParser = new HTMLTemplateParser();
   DetectionRepository detectionRepositoryMock = mock(DetectionRepository.class);
   BucketComponent bucketComponentMock = mock(BucketComponent.class);
-  EventProducer eventProducerMock = mock(EventProducer.class);
 
   ZoneDetectionJobRepository zoneDetectionJobRepositoryMock =
       mock(ZoneDetectionJobRepository.class);
@@ -46,7 +44,6 @@ class GeoJsonConversionAssemblySucceededServiceTest {
               bucketComponentMock,
               zoneDetectionJobRepositoryMock,
               new PassThroughEmailRecipientResolver()),
-          eventProducerMock,
           detectionRepositoryMock);
   private final String zoneDetectionJobId = randomUUID().toString();
   private final String detectionE2Id = randomUUID().toString();
