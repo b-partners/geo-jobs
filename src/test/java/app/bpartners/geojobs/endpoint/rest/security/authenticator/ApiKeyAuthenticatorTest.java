@@ -59,6 +59,20 @@ class ApiKeyAuthenticatorTest {
   }
 
   @Test
+  void missing_key_is_refused() {
+    var exception = assertThrows(BadCredentialsException.class, () -> authenticate(null));
+
+    assertEquals("Bad credentials: api key missing", exception.getMessage());
+  }
+
+  @Test
+  void blank_key_is_refused() {
+    var exception = assertThrows(BadCredentialsException.class, () -> authenticate(" "));
+
+    assertEquals("Bad credentials: api key missing", exception.getMessage());
+  }
+
+  @Test
   void unknown_key_is_refused() {
     var unknownKey = randomUUID().toString();
     when(repository.findByApiKey(unknownKey)).thenReturn(Optional.empty());
