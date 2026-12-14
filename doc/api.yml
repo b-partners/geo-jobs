@@ -1348,6 +1348,19 @@ paths:
         '500':
           description: Internal Server Error
           $ref: '#/components/responses/500'
+  '/whoami':
+    get:
+      tags:
+        - Security
+      operationId: whoami
+      summary: Identify the owner of the calling API key
+      responses:
+        200:
+          description: The owner of the key
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/CommunityIdentity'
   '/api/keys':
     post:
       tags:
@@ -3006,6 +3019,12 @@ components:
           type: string
         consumerEmail:
           type: string
+        analysisConsumerId:
+          type: string
+          description: |
+            Identifier of the consumer in the analysis API. The consumer found by this identifier, or
+            else by its email, is linked to it and keeps its keys. Its detections and 3D models made
+            through the service key of analysis are then attached to it.
         dashboardApiKey:
           type: string
           description: |
@@ -3037,6 +3056,15 @@ components:
           type: array
           items:
             $ref: '#/components/schemas/DetectableObjectType'
+    CommunityIdentity:
+      type: object
+      properties:
+        name:
+          type: string
+        analysisConsumerId:
+          type: string
+          nullable: true
+          description: Identifier in the analysis API of the consumer that owns the calling key.
     ApiKey:
       type: object
       properties:

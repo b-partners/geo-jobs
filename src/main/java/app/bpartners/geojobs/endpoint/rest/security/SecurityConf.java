@@ -188,6 +188,8 @@ public class SecurityConf {
                     .requestMatchers(GET, "/usage")
                     .hasAnyAuthority(
                         ROLE_ADMIN.name(), ROLE_COMMUNITY.name(), ROLE_INSURANCE.name())
+                    .requestMatchers(GET, "/whoami")
+                    .authenticated()
                     .requestMatchers(POST, "/api/keys")
                     .hasAnyAuthority(ROLE_ADMIN.name())
                     .requestMatchers(DELETE, "/api/keys")
