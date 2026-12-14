@@ -374,7 +374,8 @@ public class DetectionService {
                             validatedCreateDetection,
                             communityOwnerId,
                             true,
-                            debugMode)));
+                            debugMode,
+                            null)));
     var features =
         logDurationOf(
             "provided features mapping",
@@ -450,6 +451,15 @@ public class DetectionService {
       CreateDetection createDetection,
       String communityOwnerId,
       Boolean debugMode) {
+    return processDetection(detectionId, createDetection, communityOwnerId, debugMode, null);
+  }
+
+  public Detection processDetection(
+      String detectionId,
+      CreateDetection createDetection,
+      String communityOwnerId,
+      Boolean debugMode,
+      String analysisConsumerId) {
     if (createDetection.getGeoJsonZone() == null) {
       createDetection.setGeoJsonZone(new ArrayList<>());
     }
@@ -472,7 +482,8 @@ public class DetectionService {
 
     if (optionalDetection.isEmpty()) {
       var savedDetection =
-          createDetectionJob(detectionId, createDetection, communityOwnerId, false, debugMode);
+          createDetectionJob(
+              detectionId, createDetection, communityOwnerId, false, debugMode, analysisConsumerId);
       if (savedDetection.isStillOnConfiguringStep()) {
         return withComputedStep(savedDetection, PENDING, UNKNOWN, REQUEST_ACCEPTED);
       }
@@ -538,7 +549,8 @@ public class DetectionService {
       CreateDetection createDetection,
       @Nullable String communityOwnerId,
       boolean isSynchronous,
-      Boolean debugMode) {
+      Boolean debugMode,
+      @Nullable String analysisConsumerId) {
     if (createDetection.getGeoJsonDelimitationType() == null) {
       log.info(
           "Setting default geoJsonDelimitationType to PARCEL_FREE_DELIMITATION for detection.e2Id"
@@ -554,6 +566,7 @@ public class DetectionService {
     var fingerprint = detectionReuseService.fingerprintOf(detectionToSave);
     var detectionToSaveBuilder =
         detectionToSave.toBuilder()
+            .analysisConsumerId(analysisConsumerId)
             .zoneHash(fingerprint.zoneHash())
             .inferenceSignature(fingerprint.inferenceSignature());
     var zoneBounds = fingerprint.zoneBounds();

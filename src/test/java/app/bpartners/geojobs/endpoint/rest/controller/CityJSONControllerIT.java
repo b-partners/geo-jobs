@@ -66,7 +66,7 @@ class CityJSONControllerIT extends FacadeIT {
             .knn(8)
             .complexityFactor(BigDecimal.valueOf(0.88));
 
-    var actual = subject.request3DFileOnDelimitations(payload, requestIdentifier);
+    var actual = subject.request3DFileOnDelimitations(payload, requestIdentifier, null);
 
     var actualFromDb = subject.getRequested3DFileById(requestIdentifier);
 

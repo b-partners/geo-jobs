@@ -118,6 +118,7 @@ public class DetectionController {
   @PostMapping("/detections/{id}")
   public Detection processDetection(
       @PathVariable(name = "id") String detectionId,
+      @RequestHeader(name = "x-consumer-id", required = false) String analysisConsumerId,
       @RequestBody CreateDetectionDebugMode createDetectionDebugMode) {
     var createDetection = createDetectionMapper.fromDebugMode(createDetectionDebugMode);
     createDetectionValidator.accept(createDetection);
@@ -130,7 +131,8 @@ public class DetectionController {
             detectionId,
             createDetection,
             communityOwnerId,
-            createDetectionDebugMode.getDebugMode()));
+            createDetectionDebugMode.getDebugMode(),
+            analysisConsumerId));
   }
 
   @PostMapping("/detections/{id}/geojson")

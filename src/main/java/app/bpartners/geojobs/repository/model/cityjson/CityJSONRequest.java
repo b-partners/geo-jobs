@@ -83,6 +83,9 @@ public class CityJSONRequest implements Serializable {
   @Column(name = "external_reference")
   private String externalReference;
 
+  @Column(name = "analysis_consumer_id")
+  private String analysisConsumerId;
+
   @PrePersist
   protected void onCreate() {
     this.creationDatetime = now().truncatedTo(ChronoUnit.MICROS);
