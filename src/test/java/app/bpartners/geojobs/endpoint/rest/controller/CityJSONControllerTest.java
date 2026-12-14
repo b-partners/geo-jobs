@@ -2,6 +2,7 @@ package app.bpartners.geojobs.endpoint.rest.controller;
 
 import static app.bpartners.geojobs.endpoint.rest.model.Geometry.TypeEnum.POINT;
 import static app.bpartners.geojobs.model.DelimitationObjectType.BUILDING;
+import static java.util.UUID.randomUUID;
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertSame;
 import static org.mockito.ArgumentMatchers.any;
@@ -79,7 +80,9 @@ class CityJSONControllerTest {
           createDetectionExportRequestValidatorMock);
 
   app.bpartners.geojobs.repository.model.cityjson.CityJSONRequest domainRequest =
-      mock(app.bpartners.geojobs.repository.model.cityjson.CityJSONRequest.class);
+      app.bpartners.geojobs.repository.model.cityjson.CityJSONRequest.builder()
+          .id(REQUEST_ID)
+          .build();
   ThreeDResponseStatus restResponse = new ThreeDResponseStatus();
 
   @BeforeEach
@@ -136,7 +139,7 @@ class CityJSONControllerTest {
     var threeDRequest = new ThreeDRequest();
     when(cityJSONRequestServiceMock.process(domainRequest)).thenReturn(domainRequest);
 
-    var actual = subject.request3DFileOnDelimitations(threeDRequest, REQUEST_ID);
+    var actual = subject.request3DFileOnDelimitations(threeDRequest, REQUEST_ID, null);
 
     assertSame(restResponse, actual);
     var order =
@@ -147,6 +150,18 @@ class CityJSONControllerTest {
     order.verify(createCityJSONRequestValidatorMock).accept(threeDRequest);
     order.verify(cityJSONRequestValidatorMock).accept(REQUEST_ID, COMMUNITY_ID);
     order.verify(cityJSONRequestServiceMock).process(domainRequest);
+  }
+
+  @Test
+  void request_3d_file_on_delimitations_keeps_the_consumer_that_launched_it() {
+    var threeDRequest = new ThreeDRequest();
+    var consumerId = randomUUID().toString();
+    var withConsumer = domainRequest.toBuilder().analysisConsumerId(consumerId).build();
+    when(cityJSONRequestServiceMock.process(withConsumer)).thenReturn(withConsumer);
+
+    subject.request3DFileOnDelimitations(threeDRequest, REQUEST_ID, consumerId);
+
+    verify(cityJSONRequestServiceMock).process(withConsumer);
   }
 
   @Test

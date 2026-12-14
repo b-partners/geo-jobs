@@ -175,6 +175,9 @@ public class Detection implements Serializable {
   @Column(name = "external_reference")
   private String externalReference;
 
+  @Column(name = "analysis_consumer_id")
+  private String analysisConsumerId;
+
   @Column(name = "zone_hash")
   private String zoneHash;
 
