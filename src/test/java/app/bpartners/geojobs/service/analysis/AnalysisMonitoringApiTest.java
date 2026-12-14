@@ -36,6 +36,7 @@ class AnalysisMonitoringApiTest {
         .andExpect(jsonPath("$.consumerId").value(consumerId))
         .andExpect(jsonPath("$.type").value("DETECTION_2D"))
         .andExpect(jsonPath("$.projectKey").value("v1:abc"))
+        .andExpect(jsonPath("$.creationDatetime").value("2026-12-14T10:00:00Z"))
         .andRespond(withSuccess());
 
     subject.record(
@@ -47,7 +48,7 @@ class AnalysisMonitoringApiTest {
             null,
             "1 rue de Paris",
             "zone",
-            Instant.now()));
+            Instant.parse("2026-12-14T10:00:00Z")));
 
     server.verify();
   }

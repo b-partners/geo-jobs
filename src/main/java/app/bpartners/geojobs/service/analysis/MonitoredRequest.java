@@ -1,5 +1,6 @@
 package app.bpartners.geojobs.service.analysis;
 
+import com.fasterxml.jackson.annotation.JsonFormat;
 import com.fasterxml.jackson.annotation.JsonInclude;
 import java.time.Instant;
 
@@ -12,7 +13,7 @@ public record MonitoredRequest(
     String externalReference,
     String address,
     String zone,
-    Instant creationDatetime) {
+    @JsonFormat(shape = JsonFormat.Shape.STRING) Instant creationDatetime) {
   public enum Type {
     DETECTION_2D,
     MODEL_3D
