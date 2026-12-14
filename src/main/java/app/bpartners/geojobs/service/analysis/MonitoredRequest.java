@@ -5,7 +5,7 @@ import java.time.Instant;
 
 /** A 2D detection or a 3D model reported to the analysis api for the consumer that made it. */
 @JsonInclude(JsonInclude.Include.NON_NULL)
-public record MonitoredDetection(
+public record MonitoredRequest(
     String consumerId,
     Type type,
     String projectKey,

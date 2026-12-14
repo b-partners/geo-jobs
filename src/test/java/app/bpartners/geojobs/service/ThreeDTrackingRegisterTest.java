@@ -13,7 +13,7 @@ import app.bpartners.geojobs.model.exception.NotFoundException;
 import app.bpartners.geojobs.repository.CityJSONRequestRepository;
 import app.bpartners.geojobs.repository.model.cityjson.CityJSONRequest;
 import app.bpartners.geojobs.service.analysis.AnalysisMonitoringApi;
-import app.bpartners.geojobs.service.analysis.MonitoredDetection;
+import app.bpartners.geojobs.service.analysis.MonitoredRequest;
 import app.bpartners.geojobs.service.analysis.ProjectKeyResolver;
 import java.util.Optional;
 import org.junit.jupiter.api.Test;
@@ -42,10 +42,10 @@ class ThreeDTrackingRegisterTest {
 
     subject.accept(request.getId(), communityId);
 
-    var captor = ArgumentCaptor.forClass(MonitoredDetection.class);
+    var captor = ArgumentCaptor.forClass(MonitoredRequest.class);
     verify(analysisMonitoringApi).record(eq(request.getId()), captor.capture());
     assertEquals(consumerId, captor.getValue().consumerId());
-    assertEquals(MonitoredDetection.Type.MODEL_3D, captor.getValue().type());
+    assertEquals(MonitoredRequest.Type.MODEL_3D, captor.getValue().type());
     assertEquals("v1:key", captor.getValue().projectKey());
     assertEquals("ref", captor.getValue().externalReference());
   }

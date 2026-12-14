@@ -1,12 +1,12 @@
 package app.bpartners.geojobs.service;
 
-import static app.bpartners.geojobs.service.analysis.MonitoredDetection.Type.MODEL_3D;
+import static app.bpartners.geojobs.service.analysis.MonitoredRequest.Type.MODEL_3D;
 import static java.time.Instant.now;
 
 import app.bpartners.geojobs.model.exception.NotFoundException;
 import app.bpartners.geojobs.repository.CityJSONRequestRepository;
 import app.bpartners.geojobs.service.analysis.AnalysisMonitoringApi;
-import app.bpartners.geojobs.service.analysis.MonitoredDetection;
+import app.bpartners.geojobs.service.analysis.MonitoredRequest;
 import app.bpartners.geojobs.service.analysis.ProjectKeyResolver;
 import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
@@ -32,7 +32,7 @@ public class ThreeDTrackingRegister {
     }
     analysisMonitoringApi.record(
         request.getId(),
-        new MonitoredDetection(
+        new MonitoredRequest(
             request.getAnalysisConsumerId(),
             MODEL_3D,
             projectKeyResolver.of(request),

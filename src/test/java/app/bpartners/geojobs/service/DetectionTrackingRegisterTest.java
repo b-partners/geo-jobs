@@ -9,7 +9,7 @@ import static org.mockito.Mockito.when;
 
 import app.bpartners.geojobs.repository.model.detection.Detection;
 import app.bpartners.geojobs.service.analysis.AnalysisMonitoringApi;
-import app.bpartners.geojobs.service.analysis.MonitoredDetection;
+import app.bpartners.geojobs.service.analysis.MonitoredRequest;
 import app.bpartners.geojobs.service.analysis.ProjectKeyResolver;
 import org.junit.jupiter.api.Test;
 
@@ -37,15 +37,15 @@ class DetectionTrackingRegisterTest {
     subject.accept(detection);
 
     var expected =
-        new MonitoredDetection(
+        new MonitoredRequest(
             consumerId,
-            MonitoredDetection.Type.DETECTION_2D,
+            MonitoredRequest.Type.DETECTION_2D,
             "v1:key",
             "ref",
             "1 rue de Paris",
             "zone",
             detection.getCreationDatetime());
-    var captor = org.mockito.ArgumentCaptor.forClass(MonitoredDetection.class);
+    var captor = org.mockito.ArgumentCaptor.forClass(MonitoredRequest.class);
     verify(analysisMonitoringApi)
         .record(org.mockito.ArgumentMatchers.eq(detection.getEndToEndId()), captor.capture());
     assertEquals(expected.consumerId(), captor.getValue().consumerId());

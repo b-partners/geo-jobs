@@ -1,11 +1,11 @@
 package app.bpartners.geojobs.service;
 
-import static app.bpartners.geojobs.service.analysis.MonitoredDetection.Type.DETECTION_2D;
+import static app.bpartners.geojobs.service.analysis.MonitoredRequest.Type.DETECTION_2D;
 import static java.time.Instant.now;
 
 import app.bpartners.geojobs.repository.model.detection.Detection;
 import app.bpartners.geojobs.service.analysis.AnalysisMonitoringApi;
-import app.bpartners.geojobs.service.analysis.MonitoredDetection;
+import app.bpartners.geojobs.service.analysis.MonitoredRequest;
 import app.bpartners.geojobs.service.analysis.ProjectKeyResolver;
 import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
@@ -28,7 +28,7 @@ public class DetectionTrackingRegister {
     }
     analysisMonitoringApi.record(
         detection.getEndToEndId(),
-        new MonitoredDetection(
+        new MonitoredRequest(
             detection.getAnalysisConsumerId(),
             DETECTION_2D,
             projectKeyResolver.of(detection),

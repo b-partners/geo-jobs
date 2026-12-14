@@ -30,7 +30,7 @@ public class AnalysisMonitoringApi {
   }
 
   /** Records the detection under its identifier, reporting it again changes nothing. */
-  public void record(String id, MonitoredDetection detection) {
+  public void record(String id, MonitoredRequest detection) {
     if (analysisBaseUrl.isBlank()) {
       log.warn("The analysis api is not configured, {} is not reported", id);
       return;
@@ -38,7 +38,7 @@ public class AnalysisMonitoringApi {
     var headers = new HttpHeaders();
     headers.add(API_KEY_HEADER, analysisServiceApiKey);
     restTemplate.exchange(
-        analysisBaseUrl + "/v1/monitored-detections/{id}",
+        analysisBaseUrl + "/v1/monitored-requests/{id}",
         PUT,
         new HttpEntity<>(detection, headers),
         Void.class,

@@ -30,7 +30,7 @@ class AnalysisMonitoringApiTest {
     var id = randomUUID().toString();
     var consumerId = randomUUID().toString();
     server
-        .expect(requestTo(BASE_URL + "/v1/monitored-detections/" + id))
+        .expect(requestTo(BASE_URL + "/v1/monitored-requests/" + id))
         .andExpect(method(HttpMethod.PUT))
         .andExpect(header("x-api-key", SERVICE_KEY))
         .andExpect(jsonPath("$.consumerId").value(consumerId))
@@ -40,9 +40,9 @@ class AnalysisMonitoringApiTest {
 
     subject.record(
         id,
-        new MonitoredDetection(
+        new MonitoredRequest(
             consumerId,
-            MonitoredDetection.Type.DETECTION_2D,
+            MonitoredRequest.Type.DETECTION_2D,
             "v1:abc",
             null,
             "1 rue de Paris",
@@ -60,9 +60,9 @@ class AnalysisMonitoringApiTest {
         () ->
             unconfigured.record(
                 randomUUID().toString(),
-                new MonitoredDetection(
+                new MonitoredRequest(
                     randomUUID().toString(),
-                    MonitoredDetection.Type.MODEL_3D,
+                    MonitoredRequest.Type.MODEL_3D,
                     "k",
                     null,
                     null,
