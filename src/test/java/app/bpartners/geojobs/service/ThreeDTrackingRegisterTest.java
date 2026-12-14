@@ -28,7 +28,6 @@ class ThreeDTrackingRegisterTest {
 
   @Test
   void reports_the_model_for_the_consumer_that_launched_it() {
-    var communityId = randomUUID().toString();
     var consumerId = randomUUID().toString();
     var request =
         CityJSONRequest.builder()
@@ -36,11 +35,10 @@ class ThreeDTrackingRegisterTest {
             .analysisConsumerId(consumerId)
             .externalReference("ref")
             .build();
-    when(repository.findByIdAndCommunityOwnerId(request.getId(), communityId))
-        .thenReturn(Optional.of(request));
+    when(repository.findById(request.getId())).thenReturn(Optional.of(request));
     when(projectKeyResolver.of(request)).thenReturn("v1:key");
 
-    subject.accept(request.getId(), communityId);
+    subject.accept(request.getId());
 
     var captor = ArgumentCaptor.forClass(MonitoredRequest.class);
     verify(analysisMonitoringApi).record(eq(request.getId()), captor.capture());
@@ -52,12 +50,10 @@ class ThreeDTrackingRegisterTest {
 
   @Test
   void reports_nothing_when_the_model_was_not_launched_through_analysis() {
-    var communityId = randomUUID().toString();
     var request = CityJSONRequest.builder().id(randomUUID().toString()).build();
-    when(repository.findByIdAndCommunityOwnerId(request.getId(), communityId))
-        .thenReturn(Optional.of(request));
+    when(repository.findById(request.getId())).thenReturn(Optional.of(request));
 
-    subject.accept(request.getId(), communityId);
+    subject.accept(request.getId());
 
     verifyNoInteractions(analysisMonitoringApi);
   }
@@ -65,8 +61,8 @@ class ThreeDTrackingRegisterTest {
   @Test
   void fails_when_the_request_is_unknown() {
     var requestId = randomUUID().toString();
-    when(repository.findByIdAndCommunityOwnerId(requestId, null)).thenReturn(Optional.empty());
+    when(repository.findById(requestId)).thenReturn(Optional.empty());
 
-    assertThrows(NotFoundException.class, () -> subject.accept(requestId, null));
+    assertThrows(NotFoundException.class, () -> subject.accept(requestId));
   }
 }

@@ -12,7 +12,11 @@ import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
 import org.springframework.stereotype.Component;
 
-/** Reports a 3D model to the analysis api, for the consumer that launched it through it. */
+/**
+ * Reports a 3D model to the analysis api, for the consumer that launched it through it. The model
+ * is found by its own id: it may have moved to the community of the consumer since the event was
+ * sent.
+ */
 @Slf4j
 @Component
 @RequiredArgsConstructor
@@ -21,10 +25,10 @@ public class ThreeDTrackingRegister {
   private final CityJSONRequestRepository cityJSONRequestRepository;
   private final ProjectKeyResolver projectKeyResolver;
 
-  public void accept(String requestId, String communityOwnerId) {
+  public void accept(String requestId) {
     var request =
         cityJSONRequestRepository
-            .findByIdAndCommunityOwnerId(requestId, communityOwnerId)
+            .findById(requestId)
             .orElseThrow(() -> new NotFoundException("3D request not found for id=" + requestId));
     if (request.getAnalysisConsumerId() == null) {
       log.info("3D request {} was not launched through analysis, it is not reported", requestId);
