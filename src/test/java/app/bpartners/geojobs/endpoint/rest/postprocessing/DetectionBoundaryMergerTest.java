@@ -54,14 +54,14 @@ class DetectionBoundaryMergerTest {
 
     assertEquals(4, originalSize);
     assertEquals(1, actual.size());
+    var merged = actual.iterator().next();
+    assertEquals(bati_autres, merged.type());
+    assertEquals(new IntXY(2, 3), merged.originTile());
+    assertEquals(new TilingConf(20, 1024), merged.tilingConf());
+    // Same ring, whatever vertex it starts from (the union does not fix the start vertex)
     assertEquals(
-        Set.of(
-            new TiledPolygon(
-                geometryFactory.createPolygon(computeExpectedVggMergedCoordinates()),
-                bati_autres,
-                new IntXY(2, 3),
-                new TilingConf(20, 1024))),
-        actual);
+        geometryFactory.createPolygon(computeExpectedVggMergedCoordinates()).norm(),
+        merged.polygon().norm());
   }
 
   @SneakyThrows

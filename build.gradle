@@ -100,8 +100,13 @@ test {
     maxParallelForks = Runtime.runtime.availableProcessors().intdiv(2) ?: 1
     useJUnitPlatform()
     finalizedBy jacocoTestCoverageVerification
+    // -PnoJacoco: no coverage agent in the test JVM (long post-processing runs, it slows them down)
+    jacoco {
+        enabled = !project.hasProperty('noJacoco')
+    }
     minHeapSize = "8g"
-    maxHeapSize = "10g"
+    // -PtestMaxHeap=32g for the long local post-processing runs; CI keeps 10g
+    maxHeapSize = project.findProperty('testMaxHeap') ?: "10g"
     testLogging {
         events "failed"
         exceptionFormat = "full"

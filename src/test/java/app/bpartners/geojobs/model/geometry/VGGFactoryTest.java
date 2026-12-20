@@ -1,5 +1,6 @@
 package app.bpartners.geojobs.model.geometry;
 
+import static app.bpartners.geojobs.model.geometry.GeometryFactory.geometryFactory;
 import static org.junit.jupiter.api.Assertions.*;
 
 import app.bpartners.geojobs.postprocessing.DetectionBoundaryMerger;
@@ -10,10 +11,12 @@ import app.bpartners.geojobs.service.geojson.GeometryConverter;
 import com.fasterxml.jackson.core.type.TypeReference;
 import com.fasterxml.jackson.databind.ObjectMapper;
 import java.nio.file.Files;
+import java.util.List;
 import java.util.Set;
 import lombok.SneakyThrows;
 import lombok.extern.slf4j.Slf4j;
 import org.junit.jupiter.api.Test;
+import org.locationtech.jts.geom.Coordinate;
 import org.springframework.core.io.ClassPathResource;
 
 @Slf4j
@@ -43,8 +46,25 @@ class VGGFactoryTest {
 
     var expectedAnnotation = expected.get("c2f4b6f0-5d5e-4b7e-9c1a-1f3e8c7d9a21");
     var actualAnnotation = actual.iterator().next().get("c2f4b6f0-5d5e-4b7e-9c1a-1f3e8c7d9a21");
-    assertEquals(
-        expectedAnnotation.getRegions().values().toString(),
-        actualAnnotation.getRegions().values().toString());
+    // Same regions, whatever vertex each ring starts from (the union does not fix the start vertex)
+    assertEquals(normalized(expectedAnnotation), normalized(actualAnnotation));
+  }
+
+  private static List<String> normalized(VGG.Annotation annotation) {
+    return annotation.getRegions().values().stream()
+        .map(
+            region -> {
+              var shape = region.getShapeAttribute();
+              var xs = shape.getAllPointsX();
+              var ys = shape.getAllPointsY();
+              var coordinates = new Coordinate[xs.size()];
+              for (int i = 0; i < xs.size(); i++)
+                coordinates[i] = new Coordinate(xs.get(i), ys.get(i));
+              return region.getRegionAttribute()
+                  + " "
+                  + geometryFactory.createPolygon(coordinates).norm();
+            })
+        .sorted()
+        .toList();
   }
 }

@@ -22,6 +22,7 @@ public enum ObjectType {
   green_space(lengthOrWidth),
   pool(lengthOrWidth),
   place_standard(lengthOrWidth),
+  pmr(lengthOrWidth),
   passage_pieton(lengthOrWidth),
   trottoir(lengthOnly),
   tombe(lengthOrWidth),
@@ -119,7 +120,7 @@ public enum ObjectType {
     }
     return switch (label.toLowerCase()) {
       case "road", "line", "voie_carrossable" -> road;
-      case "pathway", "passage_pieton" -> pathway;
+      case "pathway", "passage_pieton", "passage_pietons" -> pathway;
       case "sidewalk", "trottoir" -> sidewalk;
       case "tombe", "tomb" -> tombe;
       case "arbre", "tree" -> arbre;
@@ -128,12 +129,15 @@ public enum ObjectType {
       case "bati_ardoise" -> bati_ardoise;
       case "bati_autres" -> bati_autres;
       case "toiture_revetement" -> toiture_revetement;
-      case "espace_vert" -> espace_vert;
+      case "espace_vert", "green_space" -> espace_vert;
       case "espace_vert_parking" -> espace_vert_parking;
       case "piscine", "pool" -> piscine;
       case "panneau_photovoltaique", "solar_panel" -> panneau_photovoltaique;
       case "parking" -> parking;
-      case "place_standard" -> place_standard;
+      // "parking-place": single class (standard + pmr) of the stationnement-obb-1cls-parking-v0
+      // detector
+      case "place_standard", "standard", "parking-place", "parking_place" -> place_standard;
+      case "pmr" -> pmr;
       case "risque_feu" -> risque_feu;
       case "moisissure" -> moisissure;
       case "moisissure_clair" -> moisissure_clair;
