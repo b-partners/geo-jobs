@@ -584,6 +584,53 @@ class DetectionServiceTest {
   }
 
   @Test
+  void process_synchronously_persists_the_analysis_consumer_id_of_a_new_detection() {
+    var detectionId = randomUUID().toString();
+    var communityOwnerId = randomUUID().toString();
+    var createDetection =
+        new CreateDetection()
+            .detectableObjectModel(new DetectableObjectModel().modelName(TOITURE))
+            .geoServerProperties(null)
+            .geoJsonZone(featureCreator.defaultFeatures());
+    when(synchronousDetectionValidatorMock.apply(any())).thenReturn(createDetection);
+    when(detectionRepositoryMock.findByEndToEndIdAndCommunityOwnerId(detectionId, communityOwnerId))
+        .thenReturn(Optional.empty());
+    when(communityUsedSurfaceServiceMock.persistDetectionWithSurfaceUsage(any(), any()))
+        .thenAnswer(invocationOnMock -> invocationOnMock.getArgument(0));
+    var jtsMultiPolygonFrameMock = mock(MultiPolygon.class);
+    when(jtsMultiPolygonFrameMock.contains(any())).thenReturn(true);
+    when(geometryConverterMock.centroidFromGeometry(any()))
+        .thenReturn(List.of(BigDecimal.valueOf(0), BigDecimal.valueOf(1)));
+    when(tileMultiPolygonFrameMock.apply(any(), any()))
+        .thenReturn(Optional.of(jtsMultiPolygonFrameMock));
+    when(communityAuthRepositoryMock.findById(any(String.class)))
+        .thenReturn(
+            Optional.<CommunityAuthorization>of(
+                new CommunityAuthorization().builder().dashboardApiKey("apiKey").build()));
+    when(mapLayerClientMock.getActualMapLayer(anyDouble(), anyDouble()))
+        .thenReturn(Optional.of(latestDefaultLayer()));
+    when(detectionRepositoryMock.save(any()))
+        .thenAnswer(invocationOnMock -> invocationOnMock.getArgument(0));
+    when(detectionRepositoryMock.findById(any()))
+        .thenAnswer(
+            invocationOnMock ->
+                Optional.of(
+                    detectionCreator.create(
+                        invocationOnMock.getArgument(0),
+                        randomUUID().toString(),
+                        randomUUID().toString())));
+
+    subject.processDetectionSynchronously(
+        detectionId, createDetection, communityOwnerId, false, "consumer-id");
+
+    var savedCaptor =
+        ArgumentCaptor.forClass(app.bpartners.geojobs.repository.model.detection.Detection.class);
+    verify(communityUsedSurfaceServiceMock)
+        .persistDetectionWithSurfaceUsage(savedCaptor.capture(), any());
+    assertEquals("consumer-id", savedCaptor.getValue().getAnalysisConsumerId());
+  }
+
+  @Test
   void process_synchronously_skips_the_pipeline_when_results_are_reused() {
     var detectionId = randomUUID().toString();
     String communityOwnerId = null;

@@ -351,6 +351,16 @@ public class DetectionService {
       CreateDetection createDetection,
       String communityOwnerId,
       Boolean debugMode) {
+    return processDetectionSynchronously(
+        detectionId, createDetection, communityOwnerId, debugMode, null);
+  }
+
+  public Detection processDetectionSynchronously(
+      String detectionId,
+      CreateDetection createDetection,
+      String communityOwnerId,
+      Boolean debugMode,
+      String analysisConsumerId) {
     var validatedCreateDetection =
         logDurationOf(
             "synchronous detection validation",
@@ -375,7 +385,7 @@ public class DetectionService {
                             communityOwnerId,
                             true,
                             debugMode,
-                            null)));
+                            analysisConsumerId)));
     var features =
         logDurationOf(
             "provided features mapping",

@@ -201,6 +201,7 @@ public class DetectionController {
   @PostMapping("/detections/{id}/sync")
   public Detection processDetectionSynchronously(
       @PathVariable(name = "id") String detectionId,
+      @RequestHeader(name = "x-consumer-id", required = false) String analysisConsumerId,
       @RequestBody CreateDetectionDebugMode createDetectionDebugMode) {
     var createDetection =
         logDurationOf(
@@ -222,7 +223,8 @@ public class DetectionController {
             detectionId,
             createDetection,
             communityOwnerId,
-            createDetectionDebugMode.getDebugMode()));
+            createDetectionDebugMode.getDebugMode(),
+            analysisConsumerId));
   }
 
   @PutMapping("/detections/{id}/roofs/properties")

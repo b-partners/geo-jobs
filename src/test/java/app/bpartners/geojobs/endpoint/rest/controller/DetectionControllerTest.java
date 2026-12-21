@@ -175,16 +175,20 @@ class DetectionControllerTest {
         .thenReturn(Optional.of(communityAuth));
     when(communityAuth.getId()).thenReturn("community-id");
     doNothing().when(detectionAuthorizerMock).accept(detectionId, createDetection, principal);
-    when(detectionServiceMock.processDetectionSynchronously(anyString(), any(), anyString(), any()))
+    when(detectionServiceMock.processDetectionSynchronously(
+            anyString(), any(), anyString(), any(), anyString()))
         .thenReturn(domainDetectionMock);
     when(detectionRestMapperMock.toRest(domainDetectionMock)).thenReturn(expectedDetection);
     when(createDetectionMapperMock.fromDebugMode(any())).thenReturn(createDetection);
 
-    var actual = subject.processDetectionSynchronously(detectionId, createDetectionDebugModeMock);
+    var actual =
+        subject.processDetectionSynchronously(
+            detectionId, "consumer-id", createDetectionDebugModeMock);
 
     assertEquals(expectedDetection, actual);
     verify(detectionServiceMock)
-        .processDetectionSynchronously(detectionId, createDetection, "community-id", false);
+        .processDetectionSynchronously(
+            detectionId, createDetection, "community-id", false, "consumer-id");
     verify(detectionAuthorizerMock).accept(detectionId, createDetection, principal);
     verify(authProviderMock, times(2)).getPrincipal();
     verify(principal).getPassword();
