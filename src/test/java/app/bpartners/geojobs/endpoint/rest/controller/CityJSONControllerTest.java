@@ -169,12 +169,24 @@ class CityJSONControllerTest {
     var threeDRequest = new ThreeDRequest();
     when(cityJSONRequestServiceMock.processSync(domainRequest)).thenReturn(domainRequest);
 
-    var actual = subject.request3DFileOnDelimitationsSync(threeDRequest, REQUEST_ID);
+    var actual = subject.request3DFileOnDelimitationsSync(threeDRequest, REQUEST_ID, null);
 
     assertSame(restResponse, actual);
     verify(createCityJSONRequestValidatorMock).accept(threeDRequest, false);
     verify(cityJSONRequestValidatorMock).accept(REQUEST_ID, COMMUNITY_ID);
     verify(cityJSONRequestServiceMock).processSync(domainRequest);
+  }
+
+  @Test
+  void request_3d_file_on_delimitations_sync_keeps_the_consumer_that_launched_it() {
+    var threeDRequest = new ThreeDRequest();
+    var consumerId = randomUUID().toString();
+    var withConsumer = domainRequest.toBuilder().analysisConsumerId(consumerId).build();
+    when(cityJSONRequestServiceMock.processSync(withConsumer)).thenReturn(withConsumer);
+
+    subject.request3DFileOnDelimitationsSync(threeDRequest, REQUEST_ID, consumerId);
+
+    verify(cityJSONRequestServiceMock).processSync(withConsumer);
   }
 
   @Test

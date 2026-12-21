@@ -95,13 +95,18 @@ public class CityJSONController {
   @PostMapping("/3d/{id}/sync")
   public ThreeDResponseStatus request3DFileOnDelimitationsSync(
       @RequestBody ThreeDRequest threeDRequest,
-      @PathVariable(name = "id") String requestIdentifier) {
+      @PathVariable(name = "id") String requestIdentifier,
+      @RequestHeader(name = "x-consumer-id", required = false) String analysisConsumerId) {
     var communityOwnerId = getCommunityAuthorizationId();
     createCityJSONRequestValidator.accept(threeDRequest, false);
     cityJSONRequestValidator.accept(requestIdentifier, communityOwnerId);
 
     var toProcess =
-        cityJSONRequestMapper.createToDomain(requestIdentifier, threeDRequest, communityOwnerId);
+        cityJSONRequestMapper
+            .createToDomain(requestIdentifier, threeDRequest, communityOwnerId)
+            .toBuilder()
+            .analysisConsumerId(analysisConsumerId)
+            .build();
 
     return cityJSONRequestMapper.toRestThreeDResponseStatus(
         cityJSONRequestService.processSync(toProcess));
