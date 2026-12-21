@@ -22,8 +22,6 @@ jobs:
 
     steps:
       - uses: actions/checkout@v4
-        with:
-          ref: prod
 
       - name: Send POST /detections/*/sync request for BP_TOITURE model only
         run: |
