@@ -157,13 +157,18 @@ public class CityJSONController {
   @PutMapping("/city-jsons/{id}/process")
   public CityJSONRequest processCityJSONRequest(
       @RequestBody CreateCityJSONRequest createCityJSONRequest,
-      @PathVariable(name = "id") String requestIdentifier) {
+      @PathVariable(name = "id") String requestIdentifier,
+      @RequestHeader(name = "x-consumer-id", required = false) String analysisConsumerId) {
     createCityJSONRequestValidator.accept(createCityJSONRequest);
 
     var communityOwnerId = getCommunityAuthorizationId();
     var toProcess =
-        cityJSONRequestMapper.createToDomainFromDeprecatedDTO(
-            requestIdentifier, createCityJSONRequest, communityOwnerId);
+        cityJSONRequestMapper
+            .createToDomainFromDeprecatedDTO(
+                requestIdentifier, createCityJSONRequest, communityOwnerId)
+            .toBuilder()
+            .analysisConsumerId(analysisConsumerId)
+            .build();
 
     return cityJSONRequestMapper.toRest(cityJSONRequestService.oldProcess(toProcess));
   }

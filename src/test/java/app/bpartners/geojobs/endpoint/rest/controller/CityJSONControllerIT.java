@@ -87,7 +87,7 @@ class CityJSONControllerIT extends FacadeIT {
             .delimitations(payload.getDelimitations())
             .status(PROCESSING);
 
-    var actual = subject.processCityJSONRequest(payload, payload.getId());
+    var actual = subject.processCityJSONRequest(payload, payload.getId(), null);
 
     assertEquals(expected.getStatus(), actual.getStatus());
     assertEquals(expected.getId(), actual.getId());
@@ -104,7 +104,7 @@ class CityJSONControllerIT extends FacadeIT {
     var exception =
         assertThrows(
             BadRequestException.class,
-            () -> subject.processCityJSONRequest(payloadWithEmptyDelimitations, payloadId));
+            () -> subject.processCityJSONRequest(payloadWithEmptyDelimitations, payloadId, null));
     assertTrue(exception.getMessage().contains("CityJSONRequest.delimitations"));
   }
 
@@ -116,7 +116,7 @@ class CityJSONControllerIT extends FacadeIT {
     var exception =
         assertThrows(
             BadRequestException.class,
-            () -> subject.processCityJSONRequest(payloadWithNullDelimitations, payloadId));
+            () -> subject.processCityJSONRequest(payloadWithNullDelimitations, payloadId, null));
     assertTrue(exception.getMessage().contains("CityJSONRequest.delimitations"));
   }
 
@@ -131,7 +131,7 @@ class CityJSONControllerIT extends FacadeIT {
     var exception =
         assertThrows(
             BadRequestException.class,
-            () -> subject.processCityJSONRequest(payloadWithNullDelimitations, payloadId));
+            () -> subject.processCityJSONRequest(payloadWithNullDelimitations, payloadId, null));
     assertTrue(exception.getMessage().contains("more than 5"));
   }
 
@@ -140,7 +140,7 @@ class CityJSONControllerIT extends FacadeIT {
     var payloadId = randomUUID().toString();
     var payload = new CreateCityJSONRequest().id(payloadId).delimitations(List.of(feature()));
 
-    subject.processCityJSONRequest(payload, payloadId);
+    subject.processCityJSONRequest(payload, payloadId, null);
 
     var expected =
         new CityJSONRequest()

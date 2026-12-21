@@ -281,10 +281,25 @@ class CityJSONControllerTest {
     when(cityJSONRequestServiceMock.oldProcess(domainRequest)).thenReturn(domainRequest);
     when(cityJSONRequestMapperMock.toRest(domainRequest)).thenReturn(restRequest);
 
-    var actual = subject.processCityJSONRequest(createRequest, REQUEST_ID);
+    var actual = subject.processCityJSONRequest(createRequest, REQUEST_ID, null);
 
     assertSame(restRequest, actual);
     verify(createCityJSONRequestValidatorMock).accept(createRequest);
+  }
+
+  @Test
+  void process_deprecated_city_json_request_keeps_the_consumer_that_launched_it() {
+    var createRequest = new CreateCityJSONRequest();
+    var consumerId = randomUUID().toString();
+    var withConsumer = domainRequest.toBuilder().analysisConsumerId(consumerId).build();
+    when(cityJSONRequestMapperMock.createToDomainFromDeprecatedDTO(
+            REQUEST_ID, createRequest, COMMUNITY_ID))
+        .thenReturn(domainRequest);
+    when(cityJSONRequestServiceMock.oldProcess(withConsumer)).thenReturn(withConsumer);
+
+    subject.processCityJSONRequest(createRequest, REQUEST_ID, consumerId);
+
+    verify(cityJSONRequestServiceMock).oldProcess(withConsumer);
   }
 
   @Test
