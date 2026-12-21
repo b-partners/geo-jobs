@@ -143,6 +143,8 @@ jobs:
               ' "$expected_vgg" | sort | uniq -c > expected-vgg.txt
           
             if ! diff actual-vgg.txt expected-vgg.txt > /dev/null; then
+              echo "Regions per label differ (actual | expected):"
+              diff -y actual-vgg.txt expected-vgg.txt || true
               vgg_error+="Unexpected number of regions per label in vgg_file"$'\n'
             fi
           fi
