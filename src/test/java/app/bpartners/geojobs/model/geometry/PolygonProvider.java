@@ -39,7 +39,9 @@ public class PolygonProvider implements Function<Integer, Polygon> {
 
   private VGG vgg(String vggFilePath) {
     var resource = getClass().getResource(vggFilePath);
-    try (var file = new RandomAccessFile(new File(resource.toURI()), "r")) {
+    try (var file =
+        new RandomAccessFile(
+            resource == null ? new File(vggFilePath) : new File(resource.toURI()), "r")) {
       var channel = file.getChannel();
       var buffer = channel.map(READ_ONLY, 0, channel.size());
       var decoded = UTF_8.decode(buffer);

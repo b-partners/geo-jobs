@@ -137,6 +137,10 @@ public record TiledPolygon(
     var userData = new HashMap<String, Object>();
     userData.put("label", label);
     userData.put("filename", filename);
+    var confidence = vggRegion.getRegionAttribute().get("confidence");
+    if (confidence != null) {
+      userData.put("confidence", confidence);
+    }
     polygon.setUserData(userData);
 
     return new TiledPolygon(polygon, routeTypeFrom(label), originTile, tilingConf);

@@ -26,7 +26,7 @@ public class VGG extends HashMap<String, VGG.Annotation> {
   @EqualsAndHashCode
   public static class Annotation {
     @JsonProperty("size")
-    private Integer size;
+    private String size;
 
     @JsonProperty("filename")
     private String filename;
