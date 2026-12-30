@@ -14,8 +14,7 @@ Usage: [AWS_PROFILE=admin] $0 <command> <preprod|prod>
   ci        create the GitHub OIDC provider and the CI roles (changes nothing for the running app)
   runtime   replace the admin rights of the lambdas with the minimal ones
   rollback  give the admin rights back to the lambdas, in case of emergency
-Optional variables, kept from the previous run when unset:
-  GEOSERVER_INSTANCE_ID=i-...     (ci) instance that the reboot workflow may reboot
+Optional variable, kept from the previous run when unset:
   IMPORT_BUCKETS=bucket-a,bucket-b  (runtime) external buckets that zone tiling imports may list
 USAGE
   exit 1
@@ -60,9 +59,7 @@ read -r -p "Run '$COMMAND' for '$ENV' on this account? [y/N] " answer
 case "$COMMAND" in
 ci)
   create_oidc_provider
-  params=()
-  [ -z "${GEOSERVER_INSTANCE_ID+x}" ] || params+=("GeoserverInstanceId=$GEOSERVER_INSTANCE_ID")
-  deploy_stack "$ENV-ci-permission-geo-jobs" ci-permission-stack.yml ${params[@]+"${params[@]}"}
+  deploy_stack "$ENV-ci-permission-geo-jobs" ci-permission-stack.yml
   echo "Done. Now set the GitHub Actions variable ${ENV^^}_AWS_ACCOUNT_ID to $ACCOUNT_ID"
   ;;
 runtime)

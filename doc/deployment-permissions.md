@@ -6,7 +6,7 @@ No long-lived AWS key and no admin role: GitHub Actions assumes a role through O
 |---|---|---|
 | `geo-jobs-<env>-DeployRole` | `cd-*` workflows | Drive the CloudFormation stacks |
 | `geo-jobs-<env>-CfnExecutionRole` | CloudFormation | Manage the resources, without granting IAM permissions |
-| `geo-jobs-<env>-OpsRole` | Health checks and maintenance workflows | DLQ redrive, old versions removal, reboot |
+| `geo-jobs-<env>-OpsRole` | Health checks and maintenance workflows | DLQ redrive, old versions removal |
 | `geo-jobs-<env>-ExecutionRole` | Lambdas | Runtime |
 | `geo-jobs-<env>-SchedulerRole` | EventBridge Scheduler | Publish scheduled events |
 
@@ -18,14 +18,15 @@ The CI never deploys these two stacks: being able to edit its own permissions wo
 Requires an AWS admin profile. Do not push to the environment branch between steps 1 and 4:
 the former `cd-compute-permission` workflow would restore the admin rights.
 
-1. `AWS_PROFILE=<admin> GEOSERVER_INSTANCE_ID=<i-...> .shell/bootstrap-iam.sh ci preprod`
-2. `AWS_PROFILE=<admin> IMPORT_BUCKETS=<bucket-a,bucket-b> .shell/bootstrap-iam.sh runtime preprod`
+1. `AWS_PROFILE=<admin> .shell/bootstrap-iam.sh ci preprod`
+2. `AWS_PROFILE=<admin> .shell/bootstrap-iam.sh runtime preprod`
 3. In GitHub, *Settings > Secrets and variables > Actions > Variables*, set `PREPROD_AWS_ACCOUNT_ID`.
 4. Merge into `preprod`, then check a detection, an export, an email and a zone tiling import.
 5. Same for `prod`, with `PROD_AWS_ACCOUNT_ID`, **before** merging into `prod`.
 6. Once both work, deactivate then delete the former AWS access keys and their GitHub secrets.
 
-`GEOSERVER_INSTANCE_ID` and `IMPORT_BUCKETS` are optional and remembered between runs.
+The lambdas have full access to the application bucket only. To let zone tiling imports list external buckets,
+set `IMPORT_BUCKETS=<bucket-a,bucket-b>` in step 2: it is optional and remembered between runs.
 
 ## Afterwards
 

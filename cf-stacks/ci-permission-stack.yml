@@ -8,13 +8,6 @@ Parameters:
   GithubRepository:
     Type: String
     Default: b-partners/geo-jobs
-  GeoserverInstanceId:
-    Type: String
-    Default: ''
-    Description: EC2 instance that the ops role may reboot, leave empty to grant nothing
-
-Conditions:
-  HasGeoserverInstance: !Not [!Equals [!Ref GeoserverInstanceId, '']]
 
 Resources:
   # Assumed by the cd-* workflows: drives the stacks, holds no right on the resources themselves
@@ -336,10 +329,3 @@ Resources:
                   - lambda:ListVersionsByFunction
                   - lambda:DeleteFunction
                 Resource: !Sub 'arn:aws:lambda:${AWS::Region}:${AWS::AccountId}:function:${Env}-compute-geo-jobs-*'
-              - !If
-                - HasGeoserverInstance
-                - Sid: RebootGeoserver
-                  Effect: Allow
-                  Action: ec2:RebootInstances
-                  Resource: !Sub 'arn:aws:ec2:${AWS::Region}:${AWS::AccountId}:instance/${GeoserverInstanceId}'
-                - !Ref AWS::NoValue
