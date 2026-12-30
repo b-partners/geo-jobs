@@ -38,6 +38,8 @@ public class SecureLinkTokenGenerator {
     return new SecureLinkToken(hash(expires + uri + " " + secret), expires);
   }
 
+  // MD5 is imposed by nginx's secure_link_md5 directive, which supports no other algorithm
+  @SuppressWarnings("java:S4790")
   private static String hash(String raw) {
     try {
       var digest = MessageDigest.getInstance("MD5").digest(raw.getBytes(UTF_8));
