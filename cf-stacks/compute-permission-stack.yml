@@ -1,9 +1,16 @@
 AWSTemplateFormatVersion: "2010-09-09"
-Description: geo-jobs - Compute permission
+Description: geo-jobs - Compute permission, deployed by an admin with .shell/bootstrap-iam.sh and never by the CI
 
 Parameters:
   Env:
     Type: String
+  ImportBucketArns:
+    Type: CommaDelimitedList
+    Default: ''
+    Description: Arns of the external buckets that zone tiling imports may list
+
+Conditions:
+  HasImportBuckets: !Not [!Equals [!Join ['', !Ref ImportBucketArns], '']]
 
 Resources:
   ExecutionRole:
@@ -17,7 +24,73 @@ Resources:
               Service: lambda.amazonaws.com
             Action: 'sts:AssumeRole'
       ManagedPolicyArns:
-        - 'arn:aws:iam::aws:policy/AdministratorAccess'
+        - 'arn:aws:iam::aws:policy/service-role/AWSLambdaVPCAccessExecutionRole'
+        - 'arn:aws:iam::aws:policy/AWSXRayDaemonWriteAccess'
+      Policies:
+        - PolicyName: geo-jobs-runtime
+          PolicyDocument:
+            Version: "2012-10-17"
+            Statement:
+              - Sid: ListBucket
+                Effect: Allow
+                Action: s3:ListBucket
+                Resource: !Sub 'arn:aws:s3:::{{resolve:ssm:/geo-jobs/${Env}/s3/bucket-name}}'
+              - Sid: UseBucketObjects
+                Effect: Allow
+                Action:
+                  - s3:GetObject
+                  - s3:PutObject
+                  - s3:DeleteObject
+                  - s3:AbortMultipartUpload
+                Resource: !Sub 'arn:aws:s3:::{{resolve:ssm:/geo-jobs/${Env}/s3/bucket-name}}/*'
+              - Sid: ConsumeMailboxes
+                Effect: Allow
+                Action:
+                  - sqs:ReceiveMessage
+                  - sqs:DeleteMessage
+                  - sqs:ChangeMessageVisibility
+                  - sqs:GetQueueAttributes
+                Resource: !Sub 'arn:aws:sqs:${AWS::Region}:${AWS::AccountId}:${Env}-*-geo-jobs'
+              - Sid: ProduceEvents
+                Effect: Allow
+                Action: events:PutEvents
+                Resource: !Sub 'arn:aws:events:${AWS::Region}:${AWS::AccountId}:event-bus/${Env}-geo-jobs'
+              - Sid: SendEmails
+                Effect: Allow
+                Action: ses:SendRawEmail
+                Resource:
+                  - !Sub 'arn:aws:ses:${AWS::Region}:${AWS::AccountId}:identity/*'
+                  - !Sub 'arn:aws:ses:${AWS::Region}:${AWS::AccountId}:configuration-set/*'
+              - !If
+                - HasImportBuckets
+                - Sid: ListImportBuckets
+                  Effect: Allow
+                  Action: s3:ListBucket
+                  Resource: !Ref ImportBucketArns
+                - !Ref AWS::NoValue
+
+  SchedulerRole:
+    Type: AWS::IAM::Role
+    Properties:
+      RoleName: !Sub 'geo-jobs-${Env}-SchedulerRole'
+      AssumeRolePolicyDocument:
+        Version: "2012-10-17"
+        Statement:
+          - Effect: Allow
+            Principal:
+              Service: scheduler.amazonaws.com
+            Action: sts:AssumeRole
+      Policies:
+        - PolicyName: geo-jobs-scheduler
+          PolicyDocument:
+            Version: "2012-10-17"
+            Statement:
+              - Effect: Allow
+                Action: events:PutEvents
+                Resource: !Sub 'arn:aws:events:${AWS::Region}:${AWS::AccountId}:event-bus/${Env}-geo-jobs'
+              - Effect: Allow
+                Action: sqs:SendMessage
+                Resource: !Sub 'arn:aws:sqs:${AWS::Region}:${AWS::AccountId}:${Env}-1-geo-jobs-dl'
 
   ExecutionRoleArnSSM:
     Type: AWS::SSM::Parameter
@@ -25,3 +98,10 @@ Resources:
       Name: !Join [ '',[ /geo-jobs/ , !Ref Env , /execution/role-arn ] ]
       Type: String
       Value: !GetAtt ExecutionRole.Arn
+
+  SchedulerRoleArnSSM:
+    Type: AWS::SSM::Parameter
+    Properties:
+      Name: !Sub '/geo-jobs/${Env}/scheduler/role-arn'
+      Type: String
+      Value: !GetAtt SchedulerRole.Arn
